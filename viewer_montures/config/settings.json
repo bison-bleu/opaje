@@ -1,0 +1,27 @@
+{
+ "quality": {
+  "resolution": 1.45
+ },
+ "post": {
+  "sharpness": 0.58,
+  "bloom": {
+   "enabled": true,
+   "intensity": 0.014
+  }
+ },
+ "produits": {
+  "OSCAR": {
+   "etalonnage": {
+    "enabled": true,
+    "whitePoint": 0.95,
+    "contrast": 1.11
+   }
+  },
+  "KAME": {
+   "etalonnage": {
+    "enabled": true,
+    "contrast": 1.1
+   }
+  }
+ }
+}
