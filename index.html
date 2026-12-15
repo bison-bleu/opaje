@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kame ManNen · OPAJE</title>
 <link rel="stylesheet" href="./app/viewer.css?v=1">
-<link rel="stylesheet" href="./app/page.css?v=11">
+<link rel="stylesheet" href="./app/page.css?v=17">
 <script type="module" src="./app/viewer.js?v=13"></script>
 </head>
 <body>
@@ -24,6 +24,7 @@
 <div id="loader"><div class="track"><i></i></div><span>Chargement</span></div>
 <div id="defiler"><span>Faire défiler</span><i></i></div>
 <div id="tourner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12c0-2.2 3.8-4 8.5-4s8.5 1.8 8.5 4-3.8 4-8.5 4M14.5 13.2L11.7 16l2.8 2.8"/></svg><span class="souris">Cliquer et glisser pour tourner</span><span class="doigt">Glisser pour tourner</span></div>
+<button id="versfilm" type="button"><span>Voir le film</span><i></i></button>
 <div id="hint"></div>
 <div id="hud" hidden></div>
 <aside id="panel" hidden></aside>
@@ -34,10 +35,12 @@
 <footer>
   <video muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
   <img class="fixe" alt="" aria-hidden="true">
-  <div class="logos-pied"><img class="bison" src="logos/bison_bleu.svg" alt="Bison Bleu"><svg class="croix" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="100%"/><line x1="100%" y1="0" x2="0" y2="100%"/></svg><img class="splastic" src="logos/splastic.png" alt="Splastic"></div>
-  <p class="mention"><span>Démo R&amp;D, usage commercial interdit.</span> <span>© 2026 Bison Bleu et Splastic. Les marques appartiennent à leurs propriétaires.</span></p>
+  <div class="signature">
+    <div class="logos-pied"><img class="bison" src="logos/bison_bleu.svg" alt="Bison Bleu"><i class="barre"></i><img class="splastic" src="logos/splastic.png" alt="Splastic"></div>
+    <p class="mention"><span>Démo R&amp;D, usage commercial interdit.</span> <span>© 2026 Bison Bleu et Splastic. Les marques appartiennent à leurs propriétaires.</span></p>
+  </div>
 </footer>
 
-<script src="./app/page.js?v=4"></script>
+<script src="./app/page.js?v=5"></script>
 </body>
 </html>
