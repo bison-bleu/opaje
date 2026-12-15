@@ -4,7 +4,9 @@ body.poi #stage,body.poi #stage:active{cursor:zoom-out}
 /* dans la page OPAJE, sous son en-tête fixe (logo à gauche) : nom de la monture et points d'intérêt descendent d'autant
    (sur téléphone, ils sont en bas : rien à faire) */
 @media (min-width:761px){.avec-entete #info{top:calc(clamp(16px,1.5vw,26px) + 2 * clamp(16px,2.2vh,24px) + clamp(34px,5vh,58px))}}
-/* la page a défilé au-delà du viewer : le menu s'efface plutôt que de passer sous son en-tête */
+/* la page a défilé au-delà du viewer : le menu reste en place à l'écran, sous son en-tête (la page règle --decalage) ;
+   sur téléphone, le menu est en bas : rien à faire */
+@media (min-width:761px){#info{translate:0 var(--decalage,0px)}}
 /* téléphone : les points d'intérêt sur UNE ligne centrée sous le nom de la monture (au lieu de trois lignes bancales),
    sans tiret devant ; le point actif est marqué d'un filet sous son nom (le tiret de l'ordinateur, couché).
    Si la ligne ne tient pas, elle défile de côté plutôt que de passer à la ligne. */
@@ -16,8 +18,6 @@ body.poi #stage,body.poi #stage:active{cursor:zoom-out}
   #poi button:before{order:2;width:0}
   #poi button.on:before{width:18px}
 }
-@media (min-width:761px){.menu-cache #info{opacity:0!important;pointer-events:none!important;transition:opacity .35s ease!important}
-.menu-cache #info *{pointer-events:none!important}}   /* sur téléphone, le menu est en bas : il ne passe jamais sous l'en-tête */
 html.sombre{--fg:236,232,226;--ink:#ece8e2;--muted:rgba(236,232,226,.58);--line:rgba(236,232,226,.2)}html.sombre #pName{color:#ece8e2}html.sombre button.ring{background:#0000002e}
 html.rendu,html.rendu body{background:var(--fond-rendu)}html.rendu #veil{background:linear-gradient(90deg,var(--fond-rendu) 0%,color-mix(in srgb,var(--fond-rendu) 78%,transparent) 55%,transparent 100%)}@media(max-width:760px){html.rendu #veil{background:linear-gradient(0deg,var(--fond-rendu) 0%,transparent 100%)}}
 

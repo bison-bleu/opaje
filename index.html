@@ -614,22 +614,23 @@ html.sombre #theme .piste i{transform:translateX(14px)}
   new IntersectionObserver(e => e.some(x => x.isIntersecting) && loadViewer(), { rootMargin: '40% 0px' })
     .observe(document.getElementById('viewer'));
 
-  // Quand on dépasse le viewer vers le pied de page, son menu (nom de la monture, points d'intérêt) remonterait sous
-  // l'en-tête fixe : il s'efface, et revient quand on remonte sur le viewer. (Même site : la page touche son document.)
+  // Quand on dépasse le viewer vers le pied de page, son menu (nom de la monture, flèches, points d'intérêt) remonterait
+  // sous l'en-tête fixe. Il reste donc en place à l'écran : on le redescend d'autant que le viewer est monté.
+  // (Avant, il s'effaçait dès 12 px : on le perdait au moindre coup de molette.) Même site : la page touche son document.
   const sectionViewer = document.getElementById('viewer'), cadreViewer = sectionViewer.querySelector('iframe');
-  let menuCache = null;
+  let decalage = null;
   const suivreMenu = () => {
-    const cache = sectionViewer.getBoundingClientRect().top < -12;
-    if (cache === menuCache) return;
+    const y = Math.max(0, Math.round(-cadreViewer.getBoundingClientRect().top));
+    if (y === decalage) return;
     const d = cadreViewer.contentDocument;
-    if (d && d.documentElement) { d.documentElement.classList.toggle('menu-cache', cache); menuCache = cache; }
+    if (d && d.documentElement) { d.documentElement.style.setProperty('--decalage', y + 'px'); decalage = y; }
   };
-  addEventListener('scroll', suivreMenu, { passive: true }); addEventListener('resize', suivreMenu);
+  addEventListener('scroll', suivreMenu, { passive: true }); addEventListener('scrollend', suivreMenu); addEventListener('resize', suivreMenu);
   // l'en-tête devient opaque dès que la partie fixe se libère (le bloc épinglé commence à remonter)
   const entete = document.getElementById('entete'), blocFixe = document.getElementById('sticky');
   const suivreEntete = () => entete.classList.toggle('opaque', blocFixe.getBoundingClientRect().top < -.5);
   addEventListener('scroll', suivreEntete, { passive: true }); addEventListener('resize', suivreEntete); suivreEntete();
-  cadreViewer.addEventListener('load', () => { menuCache = null; suivreMenu(); });
+  cadreViewer.addEventListener('load', () => { decalage = null; suivreMenu(); });
 
   // ---- Interrupteur clair / sombre : la page se fond, le viewer bascule sans se recharger.
   const bouton = document.getElementById('theme');
