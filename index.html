@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kame ManNen · OPAJE</title>
 <link rel="stylesheet" href="./app/viewer.css?v=1">
-<link rel="stylesheet" href="./app/page.css?v=20">
+<link rel="stylesheet" href="./app/page.css?v=21">
 <script type="module" src="./app/viewer.js?v=14"></script>
 </head>
 <body>
@@ -33,15 +33,17 @@
 <div id="course" aria-hidden="true"></div>
 
 <footer>
+  <img class="fixe" alt="" aria-hidden="true">
   <video data-film="kame" class="actif" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
   <video data-film="oscar" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
-  <img class="fixe" alt="" aria-hidden="true">
+  
+  <button id="lancer" type="button"><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0l8 5-8 5z"/></svg><span class="souris">Cliquer pour lancer le film</span><span class="doigt">Toucher pour lancer le film</span></button>
   <div class="signature">
     <div class="logos-pied"><img class="bison" src="logos/bison_bleu.svg" alt="Bison Bleu"><i class="barre"></i><img class="splastic" src="logos/splastic.png" alt="Splastic"></div>
     <p class="mention"><span>Démo R&amp;D, usage commercial interdit.</span> <span>© 2026 Bison Bleu et Splastic.</span> <span>Les marques appartiennent à leurs propriétaires.</span></p>
   </div>
 </footer>
 
-<script src="./app/page.js?v=7"></script>
+<script src="./app/page.js?v=8"></script>
 </body>
 </html>
