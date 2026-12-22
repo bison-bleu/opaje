@@ -3,47 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Kame ManNen · OPAJE</title>
-<link rel="stylesheet" href="./app/viewer.css?v=1">
-<link rel="stylesheet" href="./app/page.css?v=22">
-<script type="module" src="./app/viewer.js?v=14"></script>
+<title>OPAJE</title>
+<script>/[?&]theme=sombre\b/.test(location.search) && document.documentElement.classList.add('sombre')</script>
+<link rel="stylesheet" href="./app/viewer.css?v=30">
+<link rel="stylesheet" href="./app/page.css?v=34">
+<script>
+document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './assets/' + (/[?&]monture=oscar\b/i.test(location.search) ? 'OSCAR' : 'KAME') + '_monture.bin.gz?v=4' }));
+</script>
+<script type="module" src="./app/scene.js?v=14"></script>
 </head>
 <body>
-
 <header id="entete">
   <h1 class="logo" role="img" aria-label="OPAJE"></h1>
+  <button id="theme" type="button" aria-pressed="false"><span class="piste"><i></i></span><span>Mode sombre</span></button>
 </header>
-
 <canvas id="c"></canvas>
+<canvas id="avant" hidden></canvas>
 <div id="stage"></div>
 <div id="veil"></div>
 <div id="info">
   <div id="ptitle"><button id="prev" class="chev" type="button" aria-label="Monture précédente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6"/></svg></button><span id="pName">&nbsp;</span><button id="next" class="chev" type="button" aria-label="Monture suivante"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button></div>
   <nav id="poi" aria-label="Points d'intérêt"></nav>
 </div>
+<div id="teintes" role="radiogroup" aria-label="Couleur de la monture"></div>
 <div id="loader"><div class="track"><i></i></div><span>Chargement</span></div>
 <div id="defiler"><span>Faire défiler</span><i></i></div>
-<div id="tourner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12c0-2.2 3.8-4 8.5-4s8.5 1.8 8.5 4-3.8 4-8.5 4M14.5 13.2L11.7 16l2.8 2.8"/></svg><span class="souris">Cliquer et glisser pour tourner</span><span class="doigt">Glisser pour tourner</span></div>
+<div id="tourner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 12c0-2.2 3.8-4 8.5-4s8.5 1.8 8.5 4-3.8 4-8.5 4M14.5 13.2L11.7 16l2.8 2.8"/></svg><span class="souris">Glisser pour tourner, molette pour zoomer</span><span class="doigt">Glisser pour tourner, pincer pour zoomer</span></div>
 <button id="versfilm" type="button"><span>Voir le film</span><i></i></button>
-<div id="hint"></div>
-<div id="hud" hidden></div>
-<aside id="panel" hidden></aside>
 <div id="fatal" hidden></div>
-
 <div id="course" aria-hidden="true"></div>
-
 <footer>
   <img class="fixe" alt="" aria-hidden="true">
   <video data-film="kame" class="actif" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
   <video data-film="oscar" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true"></video>
-  
-  <button id="lancer" type="button"><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0l8 5-8 5z"/></svg><span class="souris">Cliquer pour lancer le film</span><span class="doigt">Toucher pour lancer le film</span></button>
+    <button id="lancer" type="button"><svg viewBox="0 0 8 10" aria-hidden="true"><path d="M0 0l8 5-8 5z"/></svg><span class="souris">Cliquer pour lancer le film</span><span class="doigt">Toucher pour lancer le film</span></button>
   <div class="signature">
     <div class="logos-pied"><img class="bison" src="logos/bison_bleu.svg" alt="Bison Bleu"><i class="barre"></i><img class="splastic" src="logos/splastic.png" alt="Splastic"></div>
     <p class="mention"><span>Démo R&amp;D, usage commercial interdit.</span> <span>© 2026 Bison Bleu et Splastic.</span> <span>Les marques appartiennent à leurs propriétaires.</span></p>
   </div>
 </footer>
-
-<script src="./app/page.js?v=10"></script>
+<script src="./app/page.js?v=33"></script>
 </body>
 </html>
