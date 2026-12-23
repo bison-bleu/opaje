@@ -31,6 +31,23 @@ void main() {
     int n = compter(m), f = cases(n); vec4 s = vec4(sortie.rgb, 1.0);
     for (int j = compter(m & moi - 1u); j < f; j += n) s += vec4(texelFetch(uRayons, b * 8 + ivec2(j & 1 | j >> 1 & 2 | j >> 2 & 4, j >> 1 & 1 | j >> 2 & 2 | j >> 3 & 4), 0).rgb, 1.0);
     sortie.rgb = s.rgb / s.a;
+}`,MEMOIRE_F=`
+out vec4 sortie; uniform sampler2D uTrajets, uMemoire; uniform highp usampler2D uReleve; uniform vec3 uCam, uVers[3]; uniform mat4 uVPAvant; uniform vec4 uMemo;
+void main() {
+    ivec2 q = ivec2(gl_FragCoord.xy), fin = textureSize(uTrajets, 0) - 1; vec4 o = texelFetch(uTrajets, q, 0); sortie = vec4(0.0); if (o.a < 0.1) return;
+    float qui = floor(o.a * 3.0 + 0.5), age = 31.0; sortie = vec4(o.rgb, qui + 0.015625); if (uMemo.x >= 1.0) return;
+    vec2 e = (vec2(q) + 0.5) / vec2(fin + 1) * 2.0 - 1.0; vec3 p = uCam + (uVers[0] + e.x * uVers[1] + e.y * uVers[2]) * uintBitsToFloat(texelFetch(uReleve, q, 0).x); vec4 a = uVPAvant * vec4(vec3(p.x, p.z, -p.y) * 0.001, 1.0);
+    vec2 u = (a.xy / a.w * 0.5 + 0.5) * vec2(fin + 1) - 0.5; ivec2 i = ivec2(floor(u)); vec2 f = u - vec2(i); if (any(lessThan(i, ivec2(0))) || any(greaterThanEqual(i, fin))) return;
+    vec4 X = vec4(f.x * (-0.5 + f.x * (1.0 - 0.5 * f.x)), 1.0 + f.x * f.x * (-2.5 + 1.5 * f.x), f.x * (0.5 + f.x * (2.0 - 1.5 * f.x)), f.x * f.x * (-0.5 + 0.5 * f.x)), Y = vec4(f.y * (-0.5 + f.y * (1.0 - 0.5 * f.y)), 1.0 + f.y * f.y * (-2.5 + 1.5 * f.y), f.y * (0.5 + f.y * (2.0 - 1.5 * f.y)), f.y * f.y * (-0.5 + 0.5 * f.y)), doux = vec4(0.0); vec3 net = vec3(0.0); bool plein = true;
+    for (int k = 0; k < 16; k++) {
+        ivec2 c = ivec2(k & 3, k >> 2); vec4 t = texelFetch(uMemoire, clamp(i + c - 1, ivec2(0), fin), 0); if (floor(t.a) != qui) { plein = false; continue; } net += t.rgb * X[c.x] * Y[c.y];
+        if (c.x == 1 || c.x == 2) if (c.y == 1 || c.y == 2) { float w = abs(float(2 - c.x) - f.x) * abs(float(2 - c.y) - f.y); if (w > 0.02) { doux += vec4(t.rgb, 1.0) * w; age = min(age, floor(fract(t.a) * 64.0 + 0.5)); } }
+    }
+    if (doux.a < 0.02) return; vec3 h = plein ? net : doux.rgb / doux.a, m = vec3(0.0), v = vec3(0.0); float n = 0.0;
+    for (int k = 0; k < 9; k++) { vec4 t = texelFetch(uTrajets, clamp(q + ivec2(k % 3, k / 3) - 1, ivec2(0), fin), 0); if (abs(t.a - o.a) < 0.1) { m += t.rgb; v += t.rgb * t.rgb; n++; } }
+    m /= n; v = sqrt(max(v / n - m * m, 0.0)) * uMemo.y + uMemo.z; h = mix(clamp(h, m - v, m + v), o.rgb, max(1.0 / (age + 1.0), uMemo.x));
+    vec3 pas = exp2(floor(log2(max(h, 0.001))) - 10.0); h = (floor(h / pas + fract(52.9829189 * fract(dot(vec2(q) + 5.588238 * uMemo.w, vec2(0.06711056, 0.00583715))))) + 0.25) * pas;
+    sortie = vec4(h, qui + min(age + 1.0, uMemo.x > 0.0 ? floor(1.0 / uMemo.x) : 31.0) * 0.015625);
 }`,ACETATE_F=`
 out vec4 sortie;
 uniform highp sampler3D uVol; uniform sampler2D uGrav; uniform samplerCube uStudio, uDedans;
@@ -40,11 +57,11 @@ const int uPiece = 0; const bool BRANCHE = false;
 #else
 uniform int uPiece; const bool BRANCHE = true;
 #endif
-uniform vec3 uCam, uFond, uAxeX, uAxeY, uAxeZ, uVue; uniform vec4 uSortie, uAbs, uAme, uPeauA, uFen, uMotif, uGA, uGL, uEncreG; uniform vec3 uFini, uReste, uLame; uniform vec4 uTrame[4]; uniform mat4 uVP; uniform sampler2D uDerriere; uniform vec3 uVoir, uJoint[2]; uniform vec3 uRainure, uLueur; uniform vec4 uTexte; uniform vec3 uCreuxT; uniform vec4 uEclat; uniform vec2 uEffort; uniform vec3 uBoutO, uBoutX, uBoutZ; uniform vec4 uBoutT;
+uniform vec3 uCam, uFond, uAxeX, uAxeY, uAxeZ, uVue; uniform vec4 uSortie, uAbs, uAme, uPeauA, uFen, uMotif, uGA, uGL, uEncreG; uniform vec3 uFini, uReste, uLame; uniform vec4 uTrame[4]; uniform mat4 uVP; uniform sampler2D uDerriere; uniform vec3 uVoir, uJoint[2]; uniform vec3 uRainure, uLueur; uniform vec4 uTexte; uniform vec2 uCode; uniform vec3 uCreuxT; uniform vec4 uEclat; uniform vec2 uEffort; uniform vec3 uBoutO, uBoutX, uBoutZ; uniform vec4 uBoutT;
 vec3 coder(vec3 c) { return sqrt(clamp(c * 0.25, 0.0, 1.0)); }
 uniform sampler2D uTrajets; uniform vec2 uReprise;
 #ifdef PLAN
-uniform highp usampler2D uReleve, uMarques; uniform int uMode; uniform vec3 uVers[3]; vec3 vP;
+uniform highp usampler2D uReleve, uMarques; uniform int uMode; uniform float uTirage; uniform vec3 uVers[3]; vec3 vP;
 ${t}${e}
 #else
 centroid in vec3 vP, vN, vX; centroid in vec4 vS0, vS1, vS2, vS3; centroid in vec2 vMO;
@@ -120,13 +137,27 @@ float jour(vec3 d) {
          + dot(vS3, vec4(.373176 * z * (5. * z * z - 3.), .457045 * x * (5. * z * z - 1.), 1.445306 * z * (x * x - y * y), .590044 * x * (x * x - 3. * y * y)));
 }
 float ouvert(vec3 R) { return min(min(clamp(jour(R), 0.0, 1.0), passe(vP, R)), smoothstep(0.0, 0.18, vMO.y)); }
-vec3 brillant(vec3 N, vec3 V, float rug) { vec3 R = reflect(-V, N); return (0.0388 + (fresnel(dot(N, V), N1) - 0.0388) * uPeauA.w) * mix(uReste * uPeauA.z, studio(R, rug) * uPeauA.y * uLueur, ouvert(R)); }
+#ifdef FACE
+uniform vec4 uVitre[8]; uniform vec3 uTamis;
+vec3 tamis(vec3 p, vec3 d) {
+    if (uTamis.x > 0.999) return vec3(1.0);
+    int k = p.x > 0.0 ? 4 : 0; vec3 o = p - uVitre[k].xyz; float b = dot(o, d), h = b * b - dot(o, o) + uVitre[k].w * uVitre[k].w; if (h <= 0.0) return vec3(1.0);
+    h = sqrt(h); float t = -b - h; if (t < 0.0) t = -b + h; if (t < 0.0 || t > 70.0) return vec3(1.0);
+    vec3 q = p + d * t; float c = dot(d, q - uVitre[k].xyz) / uVitre[k].w, e = uVitre[k + 3].w; q -= uVitre[k + 3].xyz;
+    vec2 s = abs(vec2(dot(q, uVitre[k + 1].xyz) / uVitre[k + 1].w, dot(q, uVitre[k + 2].xyz) / uVitre[k + 2].w));
+    return mix(pow(uTamis, vec3(1.0 / sqrt(1.0 - (1.0 - c * c) / 2.25))), vec3(1.0), smoothstep(0.985, 1.015, pow(pow(s.x, e) + pow(s.y, e), 1.0 / e)));
+}
+#else
+vec3 tamis(vec3 p, vec3 d) { return vec3(1.0); }
+#endif
+vec3 brillant(vec3 N, vec3 V, float rug) { vec3 R = reflect(-V, N); return (0.0388 + (fresnel(dot(N, V), N1) - 0.0388) * uPeauA.w) * mix(uReste * uPeauA.z, studio(R, rug) * uPeauA.y * uLueur * tamis(vP, R), ouvert(R)); }
 #endif
 #ifdef POSE
+uniform vec2 uQui; bool mien(float a) { return floor(a * uQui.x + uQui.y) == float(uPiece + 1); }
 vec3 lire() {
-    vec2 q = gl_FragCoord.xy * uReprise.xy - 0.5; ivec2 i = ivec2(floor(q)), fin = textureSize(uTrajets, 0) - 1; vec2 f = q - vec2(i); vec4 s = vec4(0.0); float qui = float(uPiece + 1) / 3.0;
-    for (int k = 0; k < 4; k++) { ivec2 e = ivec2(k & 1, k >> 1); vec4 t = texelFetch(uTrajets, clamp(i + e, ivec2(0), fin), 0); if (abs(t.a - qui) < 0.1) s += vec4(t.rgb, 1.0) * (abs(1.0 - float(e.x) - f.x) * abs(1.0 - float(e.y) - f.y) + 1e-3); }
-    if (s.a < 0.01) for (int k = 0; k < 16; k++) { ivec2 e = ivec2(k & 3, k >> 2) - 1; vec4 t = texelFetch(uTrajets, clamp(i + e, ivec2(0), fin), 0); if (abs(t.a - qui) < 0.1) s += vec4(t.rgb, 1.0); }
+    vec2 q = gl_FragCoord.xy * uReprise.xy - 0.5; ivec2 i = ivec2(floor(q)), fin = textureSize(uTrajets, 0) - 1; vec2 f = q - vec2(i); vec4 s = vec4(0.0);
+    for (int k = 0; k < 4; k++) { ivec2 e = ivec2(k & 1, k >> 1); vec4 t = texelFetch(uTrajets, clamp(i + e, ivec2(0), fin), 0); if (mien(t.a)) s += vec4(t.rgb, 1.0) * (abs(1.0 - float(e.x) - f.x) * abs(1.0 - float(e.y) - f.y) + 1e-3); }
+    if (s.a < 0.01) for (int k = 0; k < 16; k++) { ivec2 e = ivec2(k & 3, k >> 2) - 1; vec4 t = texelFetch(uTrajets, clamp(i + e, ivec2(0), fin), 0); if (mien(t.a)) s += vec4(t.rgb, 1.0); }
     vec3 c = s.rgb / max(s.a, 1e-4); return c * c * 4.0;
 }
 #endif
@@ -145,7 +176,8 @@ void main() {
     if (uMode == 2) { ivec2 b = moi >> 3; uint m = texelFetch(uMarques, b, 0).r; if (m == 0u) return; int n = compter(m), j = moi.x & 1 | (moi.y & 1) << 1 | (moi.x & 2) << 1 | (moi.y & 2) << 2 | (moi.x & 4) << 2 | (moi.y & 4) << 3; if (j >= cases(n)) return; tour = j / n + 1; for (int r = j % n; r > 0; r--) m &= m - 1u; int i = compter((m & ~m + 1u) - 1u); moi = b * 4 + ivec2(i & 3, i >> 2); }
     uvec2 g = texelFetch(uReleve, moi, 0).xy; if (int(g.y >> 30) != uPiece + 1) return;
     vP = situer(moi, g.x); vec3 N = normale(g.y), px, py, gx, gy; voisin(moi, ivec2(1, 0), g.y, N, px, gx); voisin(moi, ivec2(0, 1), g.y, N, py, gy); float pixel = length(abs(px) + abs(py)) * 0.7;
-    if (tour > 0) { vec2 o = fract(vec2(0.7548777, 0.5698403) * float(tour) + 0.5) - 0.5; vP += px * o.x + py * o.y; N = normalize(N + gx * o.x + gy * o.y); }
+    float rang = uTirage < 0.0 ? float(tour) : float(tour) + 5.0 * (uTirage + float(2 * moi.x + 3 * moi.y & 31));
+    if (rang > 0.0) { vec2 o = fract(vec2(0.7548777, 0.5698403) * rang + 0.5) - 0.5; vP += px * o.x + py * o.y; N = normalize(N + gx * o.x + gy * o.y); }
     vec3 V = normalize(uCam - vP);
 #else
 #ifdef DEVIE
@@ -157,11 +189,11 @@ void main() {
         bool nom = uGL.w > 0.5; vec3 a = vP; if (nom) { vec3 r = refract(-V, N, 1.0 / N1); a += r * (uTexte.x / max(-dot(r, N), 0.4)); }
         vec2 q = a.yz - uGA.xy, uv = vec2(q.x * uGA.z, uGL.x - q.y * uGA.w); float ici = step(N.x * (uPiece == 1 ? -1.0 : 1.0), -0.6) * step(0.0, q.x) * step(0.0, q.y); vec2 fin = vec2(uGL.z - uGA.x, uGL.y); vec3 ex = vec3(0.0, 1.0, 0.0), ez = vec3(0.0, 0.0, 1.0);
         if (uBoutT.z > 0.0 && a.y > uGL.z) { vec3 o = a - uBoutO; q = vec2(dot(o, uBoutX), dot(o, uBoutZ)); uv = uBoutT.xy + vec2(q.x, -q.y) * uGA.zw; ici = step(N.x, -0.6) * step(0.0, q.x) * step(0.0, q.y); fin = uBoutT.zw; ex = uBoutX; ez = uBoutZ; }
-        ici *= step(q.x, fin.x) * step(q.y, fin.y);
+        ici *= step(q.x, fin.x) * step(q.y, fin.y); bool sans = a.y > uCode.x && a.y < uCode.y;
 #ifdef PLAN
-        vec3 t = textureGrad(uGrav, uv, vec2(px.y, -px.z) * uGA.zw, vec2(py.y, -py.z) * uGA.zw).rgb; float s = (0.5 - t.r) * uTexte.y; large = pixel;
+        vec3 t = textureGrad(uGrav, uv, vec2(px.y, -px.z) * uGA.zw, vec2(py.y, -py.z) * uGA.zw).rgb; if (sans) t = vec3(0.0, 0.502, 0.502); float s = (0.5 - t.r) * uTexte.y; large = pixel;
 #else
-        vec3 t = texture(uGrav, uv).rgb; float s = (0.5 - t.r) * uTexte.y; large = length(vec2(dFdx(s), dFdy(s)));
+        vec3 t = texture(uGrav, uv).rgb; if (sans) t = vec3(0.0, 0.502, 0.502); float s = (0.5 - t.r) * uTexte.y; large = length(vec2(dFdx(s), dFdy(s)));
 #endif
         float b = clamp(0.5 - s / max(large, 1e-4), 0.0, 1.0) * ici;
         if (nom) { encre = b; sous = step(s, -3.0 * large) * ici; ombre = 1.0 - 0.48 * ici * (1.0 - smoothstep(0.07, 0.17, s)); 

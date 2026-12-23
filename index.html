@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>OPAJE</title>
 <script>/[?&]theme=sombre\b/.test(location.search) && document.documentElement.classList.add('sombre')</script>
-<link rel="stylesheet" href="./app/viewer.css?v=30">
-<link rel="stylesheet" href="./app/page.css?v=34">
+<link rel="stylesheet" href="./app/viewer.css?v=31">
+<link rel="stylesheet" href="./app/page.css?v=35">
 <script>
 document.head.append(Object.assign(document.createElement('link'), { rel: 'preload', as: 'fetch', crossOrigin: 'anonymous', href: './assets/' + (/[?&]monture=oscar\b/i.test(location.search) ? 'OSCAR' : 'KAME') + '_monture.bin.gz?v=4' }));
 </script>
-<script type="module" src="./app/scene.js?v=14"></script>
+<script type="module" src="./app/scene.js?v=17"></script>
 </head>
 <body>
 <header id="entete">
@@ -18,6 +18,7 @@ document.head.append(Object.assign(document.createElement('link'), { rel: 'prelo
   <button id="theme" type="button" aria-pressed="false"><span class="piste"><i></i></span><span>Mode sombre</span></button>
 </header>
 <canvas id="c"></canvas>
+<canvas id="l"></canvas>
 <canvas id="avant" hidden></canvas>
 <div id="stage"></div>
 <div id="veil"></div>

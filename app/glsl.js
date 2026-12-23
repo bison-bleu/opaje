@@ -59,6 +59,31 @@ float jour(vec3 d) {
          + dot(vS3, vec4(.373176 * z * (5. * z * z - 3.), .457045 * x * (5. * z * z - 1.), 1.445306 * z * (x * x - y * y), .590044 * x * (x * x - 3. * y * y)));
 }
 vec3 studio(vec3 d, float rug) { vec3 c = textureLod(uStudio, vec3(dot(d, uAxeX), dot(d, uAxeY), dot(d, uAxeZ)), rug * 6.0).rgb; return c * c * 4.0; }
+#ifdef BROSSE
+precision highp int; uniform highp sampler2D uSens; uniform vec3 uLentille[6]; uniform vec4 uBrosse, uPatine; uniform vec2 uMat, uCode;
+float tirage(ivec3 p) { uvec3 q = uvec3(p + 65536) * uvec3(1597334673u, 3812015801u, 2798796415u); uint n = (q.x ^ q.y ^ q.z) * 1597334673u; n ^= n >> 15; return float(n & 65535u) / 65535.0; }
+float bruit(vec3 q) {
+    ivec3 i = ivec3(floor(q)); vec3 f = q - vec3(i); f *= f * (3.0 - 2.0 * f); const ivec2 e = ivec2(0, 1);
+    return mix(mix(mix(tirage(i), tirage(i + e.yxx), f.x), mix(tirage(i + e.xyx), tirage(i + e.yyx), f.x), f.y), mix(mix(tirage(i + e.xxy), tirage(i + e.yxy), f.x), mix(tirage(i + e.xyy), tirage(i + e.yyy), f.x), f.y), f.z) * 2.0 - 1.0;
+}
+float bande(vec2 q, int tour) {
+    ivec2 i = ivec2(floor(q)); vec2 f = q - vec2(i); f *= f * (3.0 - 2.0 * f); int a = i.y, b = i.y + 1; if (tour > 0) { if (a >= tour) a -= tour; b = a + 1; if (b >= tour) b -= tour; }
+    return mix(mix(tirage(ivec3(i.x, a, 7)), tirage(ivec3(i.x + 1, a, 7)), f.x), mix(tirage(ivec3(i.x, b, 7)), tirage(ivec3(i.x + 1, b, 7)), f.x), f.y) * 2.0 - 1.0;
+}
+vec4 sensDe(float t, int rang) { t = clamp(t, 0.0, 1.0) * 127.0; int i = int(min(t, 126.0)); return mix(texelFetch(uSens, ivec2(i, rang), 0), texelFetch(uSens, ivec2(i + 1, rang), 0), t - float(i)); }
+float longer(vec3 p, vec3 n, out vec3 q, out vec3 T) {
+    bool g = p.x < 0.0; int k = g ? 0 : 3; float X = abs(p.x); q = vec3(0.0); T = vec3(0.0, 1.0, 0.0);
+    if (p.y > -47.0 || (p.y > -52.25 && X > 51.0)) { vec4 A = sensDe((p.y + 60.0) / 122.0, g ? 0 : 1); q = vec3(abs(n.z) < 0.7 ? (p.z - A.y) / length(vec2(1.0, A.w)) + (n.x * p.x > 0.0 ? 0.0 : 50.0) : 100.0 + (p.x - A.x) / length(vec2(1.0, A.z)), p.y + 100.0, 0.0); T = normalize(vec3(A.z, 1.0, A.w)); return 1.0; }
+    float ht = smoothstep(2.35, 2.6, p.z) * (1.0 - smoothstep(5.1, 5.3, p.z)), hp = smoothstep(0.9, 1.6, p.z) * (1.0 - smoothstep(6.0, 7.5, p.z)), pince = smoothstep(46.5, 47.4, X) * ht, soude = (1.0 - smoothstep(8.2, 9.3, X)) * hp;
+    if (X > 47.4 && p.z > 2.4 && (ht > 0.5 || abs(n.z) > 0.7)) {
+        if (abs(n.z) > 0.7) { vec2 u = vec2(g ? -0.8 : 0.8, 0.6); q = vec3(200.0 + dot(p.xy, vec2(-u.y, u.x)), 200.0 + dot(p.xy, u), 0.0); T = vec3(u, 0.0); return 0.7 * smoothstep(47.4, 50.0, X); }
+        q = vec3(p.z, X + p.y + 100.0, 0.0); T = normalize(cross(n, vec3(0.0, 0.0, 1.0)) + vec3(1e-4)); return smoothstep(47.4, 50.0, X); }
+    if (X < 7.9 && p.z > 0.8) { vec4 A = sensDe((p.x + 10.0) / 20.0, 4); q = vec3(abs(n.z) < 0.7 ? (p.z - A.y) / length(vec2(1.0, A.w)) + (n.y < 0.0 ? 0.0 : 50.0) : 100.0 + (p.y - A.x) / length(vec2(1.0, A.z)), p.x + 100.0, 0.0); T = normalize(vec3(1.0, A.z, A.w)); return 1.0 - smoothstep(6.0, 7.7, X); }
+    vec3 d = p - (g ? uCG : uCD); float a = dot(d, uLentille[k]), b = dot(d, uLentille[k + 1]), t = atan(b, a) / 6.2831853 + 0.5; vec4 R = sensDe(t, g ? 2 : 3); float s = length(vec2(a, b)) - R.x;
+    if (s < 1.02) { vec2 c = normalize(vec2(a, b)), u = normalize(R.y * c + R.x * vec2(-c.y, c.x)); bool plat = abs(dot(n, uLentille[k + 2])) > 0.7, dehors = plat || dot(n, d) > 0.0; q = vec3(plat ? s * R.x / length(R.xy) : 100.0 + dot(d, uLentille[k + 2]) + (dehors ? 0.0 : 50.0), t, 1.0); T = uLentille[k] * u.x + uLentille[k + 1] * u.y; return (1.0 - pince) * (1.0 - soude) * (dehors ? 1.0 : 0.3); }
+    return 0.0;
+}
+#endif
 vec2 brdf(float rug, float nv) { vec4 r = rug * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); float a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; return vec2(-1.04, 1.04) * a + r.zw; }
 void main() {
 #ifdef DEVIE
@@ -66,17 +91,39 @@ void main() {
 #endif
     vec3 N = normalize(vN), V = normalize(uCam - vP), base = uOr.rgb; float rug = uOr.a, m = vMO.x, trait = 0.0, poli;
     vec2 empreinte = fwidth(vPeau), ou = vPeau / uPlanche.xy; float pres = 1.0 - smoothstep(4.0, 9.0, max(empreinte.x, empreinte.y));
+#ifdef BROSSE
+    float pixel = length(fwidth(vP)) * 0.7;
+#endif
     { vec2 q = ou * vec2(0.5, 1.0), c = vec2(texture(uRelief, q).r, texture(uRelief, q + vec2(0.5, 0.0)).r) * 2.0 - 1.003922; c *= (0.225 + 0.675 * c * c) * uPlanche.w * pres; N = normalize(N + vE1 * c.x + vE2 * c.y); }
     vec3 gx = dFdx(N), gy = dFdy(N); float ecart = dot(gx, gx) + dot(gy, gy);
     { bool g = vP.x < 0.0; vec4 a = g ? uGA : uGB; vec2 q = vP.yz - a.xy, uv = vec2(q.x * a.z, (g ? uGL.x : uGL.y) - q.y * a.w); vec3 t = texture(uGrav, uv).rgb;
-      float ici = step(50.0, abs(vP.x)) * step(N.x * sign(vP.x), -0.6) * step(0.0, q.x) * step(vP.y, g ? uGL.z : uGL.w) * step(0.0, q.y) * step(m, 0.5); trait = t.r * ici;
+      float ici = step(50.0, abs(vP.x)) * step(N.x * sign(vP.x), -0.6) * step(0.0, q.x) * step(vP.y, g ? uGL.z : uGL.w) * step(0.0, q.y) * step(m, 0.5);
+#ifdef BROSSE
+      ici *= 1.0 - step(0.0, vP.x) * step(uCode.x, vP.y) * step(vP.y, uCode.y);
+#endif
+      trait = t.r * ici;
       N = normalize(N + vec3(0.0, (t.gb * 2.0 - 1.004) * 25.0 * uLaser.w * ici));
       base *= mix(vec3(1.0), uLaser.rgb, trait); poli = rug; rug = mix(rug, uTrait, trait); }
     if (m > 0.5 && m < 1.5) { base = uSatin.rgb; rug = uSatin.a; } else if (m > 2.5) { base = uCreux.rgb; rug = uCreux.a; }
+#ifdef BROSSE
+    vec3 travers = vec3(0.0); float etale = 0.0;
+    { vec3 q, T; float ici = m < 0.5 ? longer(vP, N, q, T) * (1.0 - trait) : 0.0, sombre = uPatine.a * (1.0 - smoothstep(0.35, 0.95, vMO.y)) * step(m, 1.5);
+      float bout = dot(N, T); ici *= 1.0 - smoothstep(0.3, 0.8, abs(bout)); N = normalize(N - T * bout * ici * (1.0 - smoothstep(0.06, 0.18, abs(bout))));
+      if (ici > 0.0 && uBrosse.x + uBrosse.y > 0.0) {
+          float g = 0.0, u = 0.0, perdu = 0.0; const vec3 L = vec3(0.028, 0.065, 0.17), Lg = vec3(3.2, 7.0, 13.0), tours = vec3(33.0, 15.0, 8.0), pg = vec3(0.7, 0.5, 0.25), pu = vec3(0.75, 0.6, 0.25);
+          for (int k = 0; k < 3; k++) { float c = L[k] * uBrosse.w, f = 1.0 - smoothstep(0.45, 1.3, pixel / c); perdu += pg[k] * pg[k] * (1.0 - f * f) * 0.2; if (f <= 0.0) continue; float b = f * clamp(1.5 * bande(vec2(q.x / c + 37.0 * float(k), mix(q.y / Lg[k], q.y * tours[k], q.z)), int(q.z * tours[k] + 0.5)), -1.0, 1.0); g += pg[k] * b; u += pu[k] * b; }
+          travers = normalize(cross(N, T) + vec3(1e-5)); N = normalize(N + travers * uBrosse.x * g * ici); etale = sqrt(uBrosse.y * uBrosse.y + uBrosse.x * uBrosse.x * perdu) * ici; sombre += uBrosse.z * ici * clamp(0.5 - 0.9 * u, 0.0, 1.0);
+      }
+      if (uMat.x > 0.0) { float f = 1.0 - smoothstep(0.3, 0.9, pixel / uMat.y); if (f > 0.0) { vec3 c = vP / uMat.y; N = normalize(N + uMat.x * f * (1.0 - trait) * vec3(bruit(c), bruit(c + 31.7), bruit(c + 71.3))); } rug = sqrt(rug * rug + uMat.x * uMat.x * (1.0 - f * f) * 0.3); }
+      base *= mix(vec3(1.0), uPatine.rgb, clamp(sombre, 0.0, 1.0)); }
+#endif
     ecart = min(0.5 * ecart, 0.18); rug = sqrt(sqrt(min(1.0, rug * rug * rug * rug + ecart)));
     float nv = dot(N, V); if (nv < 0.02) { N = normalize(N + V * (0.02 - nv)); nv = 0.02; }
     vec3 R = reflect(-V, N); float j = clamp(jour(R), 0.0, 1.0), o = vMO.y; j = min(j, smoothstep(0.0, 0.18, o));
     vec3 reflet = studio(R, rug);
+#ifdef BROSSE
+    if (etale > 0.0) { float p = 1.0; for (int k = 0; k < 4; k++) { float x = k < 2 ? 0.85 : 1.7, w = k < 2 ? 0.697 : 0.236; reflet += w * studio(reflect(-V, normalize(N + travers * etale * ((k & 1) == 0 ? x : -x))), rug); p += w; } reflet /= p; }
+#endif
     if (trait > 0.0 && uLaser.r < 1.0) reflet = mix(reflet, min(reflet, studio(R, sqrt(sqrt(min(1.0, poli * poli * poli * poli + ecart))))), trait);
     vec2 b = brdf(rug, nv); vec3 dedans = base * uInter.rgb * mix(uInter.a, 1.0, o), L = (base * b.x + b.y) * mix(dedans, reflet, j);
     { vec4 s = vP.x < 0.0 ? uGorgeG : uGorgeD; float d = length(vP - s.xyz) - s.w, u = max(fwidth(d), 1e-4), t = abs(d) - uGorge.x;
