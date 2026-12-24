@@ -1,0 +1,1 @@
+import{programmes as o}from"./lumiere.js?v=3";const c=Promise.resolve(navigator.gpu?.requestAdapter({powerPreference:"high-performance"})).then(e=>e.requestDevice()).catch(()=>null);onmessage=async({data:{lot:e,format:a,tel:s}})=>{try{const{liste:r}=o(await c,a,s);postMessage("là "+e);for(const t of r[e])await Promise.all(Object.values(t()).flat())}catch{}postMessage(e)};

@@ -1,6 +1,6 @@
-export const PIECE=[["lo",4],["ech",4],["de",4],["a",4],["xc",8],["zc",12],["fen",4],["motif",4],["lame",4],["eclat",4],["trame",16],["ga",4],["gl",4],["encre",4],["texte",4],["code",4],["creux",4],["boutO",4],["boutX",4],["boutZ",4],["boutT",4]],CADRE=[["vp",0],["vpAvant",0],["cam",4],["vers",12],["axe",12],["vue",4],["taille",4],["sortie",4],["fini",4],["fond",4],["absorption",4],["ame",4],["peau",4],["reste",4],["rainure",4],["lueur",4],["effort",4],["tamis",4],["vitre",32],["carte",4],["memo",4],["teint",4],["boite",4],["avant",4],["lo",4],["et",4],["or",4],["satin",4],["creuxM",4],["inter",4],["mga",4],["mgb",4],["mgl",4],["laser",4],["gorgeG",4],["gorgeD",4],["gorge",4],["gorgeT",4],["cg",4],["cd",4],["charnLo",8],["charnTaille",8],["vide",4],["videTaille",4],["mot",4],["motCol",4],["pli",4],["pliO",4],["lent",64],["planche",4],["grain",4],["brosse",4],["patine",4],["mat",4],["lentille",24],["pieces",PIECE]];const m=e=>Array.isArray(e)?"array<Piece, 3>":e===0?"mat4x4f":e===4?"vec4f":`array<vec4f, ${e/4}>`,f=e=>e.map(([t,d])=>`${t}: ${m(d)}`).join(", "),r=`
-struct Piece { ${f(PIECE)} }
-struct Cadre { ${f(CADRE)} }
+export const PIECE=[["lo",4],["ech",4],["de",4],["a",4],["xc",8],["zc",12],["fen",4],["motif",4],["lame",4],["eclat",4],["trame",16],["ga",4],["gl",4],["encre",4],["texte",4],["code",4],["creux",4],["boutO",4],["boutX",4],["boutZ",4],["boutT",4]],CADRE=[["vp",0],["vpAvant",0],["cam",4],["vers",12],["axe",12],["vue",4],["taille",4],["sortie",4],["fini",4],["fond",4],["absorption",4],["ame",4],["peau",4],["reste",4],["rainure",4],["lueur",4],["effort",4],["tamis",4],["vitre",32],["carte",4],["memo",4],["teint",4],["boite",4],["avant",4],["lo",4],["et",4],["or",4],["satin",4],["creuxM",4],["inter",4],["mga",4],["mgb",4],["mgl",4],["laser",4],["gorgeG",4],["gorgeD",4],["gorge",4],["gorgeT",4],["cg",4],["cd",4],["charnLo",8],["charnTaille",8],["vide",4],["videTaille",4],["mot",4],["motCol",4],["pli",4],["pliO",4],["lent",64],["planche",4],["grain",4],["brosse",4],["patine",4],["mat",4],["lentille",24],["seuils",4],["pieces",PIECE]];const b=e=>Array.isArray(e)?"array<Piece, 3>":e===0?"mat4x4f":e===4?"vec4f":`array<vec4f, ${e/4}>`,o=e=>e.map(([r,g])=>`${r}: ${b(g)}`).join(", "),t=`
+struct Piece { ${o(PIECE)} }
+struct Cadre { ${o(CADRE)} }
 @group(0) @binding(0) var<uniform> C: Cadre;
 const N1 = 1.49;
 fn deplier(e: vec2f) -> vec3f { var n = vec3f(e, 1.0 - abs(e.x) - abs(e.y)); let t = max(-n.z, 0.0); n.x += select(t, -t, n.x >= 0.0); n.y += select(t, -t, n.y >= 0.0); return normalize(n); }
@@ -37,7 +37,7 @@ fn enPoint(o: vec2f, z: u32) -> vec3f {
   for (var n = 0; n < 3; n++) { let r = q + decaler(q, forcer(abs(dot(P.xyz, X) + P.w), length(c - K)), e); let v = c + C.lent[e + 4].xyz * r.x + C.lent[e + 5].xyz * r.y - K; X = K + v * (loin * 0.001 / dot(v, A)); }
   return vec3f(X.x, -X.z, X.y) * 1000.0;
 }
-fn image(q: vec2f) -> vec2f { return q / C.taille.xy * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); }`,o=e=>r+i+`
+fn image(q: vec2f) -> vec2f { return q / C.taille.xy * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0); }`,f=e=>t+i+`
 struct S { @builtin(position) q: vec4f, @location(0) @interpolate(perspective, centroid) p: vec3f, @location(1) @interpolate(perspective, centroid) n: vec3f${e?", @location(2) @interpolate(flat) e: u32":""} }
 override MOI: u32 = 0u;
 @vertex fn sommet(@location(0) a: vec4f, @location(2) n: vec2f${e?", @builtin(instance_index) e: u32":""}) -> S { var s: S; s.p = C.lo.xyz + a.xyz * C.et.xyz; s.n = deplier(n); ${e?"s.e = e; s.q = C.vp * vec4f(devier(enScene(s.p), e), 1.0);":"s.q = C.vp * vec4f(vec3f(s.p.x, s.p.z, -s.p.y) * 0.001, 1.0);"} return s; }
@@ -45,9 +45,9 @@ override MOI: u32 = 0u;
   if (!auTravers(image(s.q.xy), s.p, s.e)) { discard; }`:""}
   var n = normalize(s.n); n /= abs(n.x) + abs(n.y) + abs(n.z); let e = select((1.0 - abs(n.yx)) * select(vec2f(-1.0), vec2f(1.0), n.xy >= vec2f(0.0)), n.xy, n.z >= 0.0); let u = vec2u(e * 16383.0 + 16383.5);
   return vec2u(${e?"(bitcast<u32>(-dot(s.p - C.cam.xyz, C.vers[0].xyz)) & 0xfffffffeu) | s.e":"bitcast<u32>(dot(s.p - C.cam.xyz, C.vers[0].xyz))"}, u.x | (u.y << 15u) | ((MOI + 1u) << 30u));
-}`;export const RELEVE=o(!1),RELEVE_DEVIE=o(!0),MASQUE=r+`
+}`;export const RELEVE=f(!1),RELEVE_DEVIE=f(!0),MASQUE=t+`
 @vertex fn sommet(@location(0) p: vec3f) -> @builtin(position) vec4f { return C.vp * vec4f(p, 1.0); }
-@fragment fn point() {}`,TRIER=r+`
+@fragment fn point() {}`,TRIER=t+`
 @group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read_write> liste: array<u32>; @group(0) @binding(3) var<storage, read_write> compte: array<atomic<u32>, 8>;
 var<workgroup> nb: atomic<u32>; var<workgroup> base: u32;
 
@@ -59,7 +59,7 @@ fn tour(q: vec2u) -> bool { let k = u32(C.boite.z); if (k > 15u) { return true; 
   if (ok) { liste[b + rang] = g.x | (g.y << 16u); }
 }`,ORDRES=`
 @group(0) @binding(0) var<storage, read_write> compte: array<u32, 8>; @group(0) @binding(1) var<storage, read_write> ordres: array<u32, 8>; override QUI: u32 = 0u; override PAR: u32 = 64u; override PLAFOND: u32 = 4000000u;
-@compute @workgroup_size(1) fn main() { compte[QUI] = min(compte[QUI], PLAFOND); let n = (compte[QUI] + PAR - 1u) / PAR; ordres[QUI * 4u] = n; ordres[QUI * 4u + 1u] = 1u; ordres[QUI * 4u + 2u] = 1u; }`;const n=r+i+`
+@compute @workgroup_size(1) fn main() { compte[QUI] = min(compte[QUI], PLAFOND); let n = (compte[QUI] + PAR - 1u) / PAR; ordres[QUI * 4u] = n; ordres[QUI * 4u + 1u] = 1u; ordres[QUI * 4u + 2u] = 1u; }`;const n=t+i+`
 @group(1) @binding(0) var lin: sampler; @group(1) @binding(1) var volP: texture_3d<f32>; @group(1) @binding(2) var volN: texture_3d<f32>; @group(1) @binding(3) var volC: texture_3d<f32>; @group(1) @binding(4) var volV: texture_3d<f32>;
 @group(1) @binding(5) var cubeS: texture_cube<f32>; @group(1) @binding(6) var cubeD: texture_cube<f32>; @group(1) @binding(7) var fin8: sampler; @group(1) @binding(8) var grav: texture_2d<f32>; @group(1) @binding(9) var mot: texture_2d<f32>;
 fn tourner(d: vec3f) -> vec3f { return vec3f(dot(d, C.axe[0].xyz), dot(d, C.axe[1].xyz), dot(d, C.axe[2].xyz)); }
@@ -103,7 +103,8 @@ fn horsBoite(i: i32, p: vec3f) -> f32 { let q = lieu(i, p); return length(max(ma
 fn croiser(o: vec3f, d: vec3f, depuis: i32, flou: f32) -> Croise {
   let lo = C.vide.xyz; let hi = lo + C.videTaille.xyz - 1.0; let inv = 1.0 / select(d, vec3f(1e-6), abs(d) < vec3f(1e-6)); let s = max((lo - o) * inv, (hi - o) * inv); let bout = min(s.x, min(s.y, s.z));
   var t = 0.03; var t0 = 0.0; var a = 9.0; var parti = false; var frole = 9.0; var ou = 0.0; var g = 99.0; var gt = 0.0;
-  for (var k = 0; k < 44; k++) {
+  if (PRESSE) { let v = vide(o + d * 2.0); if (v > 0.9) { parti = true; t0 = 2.0; t = 1.55 + v; } }
+  for (var k = 0; k < select(44, 26, PRESSE); k++) {
     if (t > bout) { break; } let p = o + d * t; let v = vide(p) - 0.45; if (v > max(0.9, 1.2 * flou * t)) { t0 = t; a = 9.0; g = 99.0; t += v; parti = true; continue; }
     var m = 9.0; var q = 0; var autre = 99.0; let br = select(2, 1, p.x < 0.0);
     if (p.y < -49.6) { var e = champ(0, p).x + horsBoite(0, p); if (depuis == 0 && !parti) { if (e > 0.05) { parti = true; } e = max(e, 0.04); } if (depuis != 0) { autre = e; } if (e < m) { m = e; q = 1; } }
@@ -111,7 +112,7 @@ fn croiser(o: vec3f, d: vec3f, depuis: i32, flou: f32) -> Croise {
     if (p.y < -35.0) { let e = fer(p); if (e < m) { m = e; q = 4; } }
     if (m < 0.012) { return Croise(max(select(t, t0 + (t - t0) * a / max(a - m, 1e-4), a < 8.0), 0.0), q, 0.0, t); }
     if (autre < 90.0) { var x = t; var e = autre; if (g < 90.0) { x = clamp((g * g - e * e + t * t - gt * gt) / (2.0 * (t - gt)), gt, t); e = sqrt(max(e * e - (t - x) * (t - x), 0.0)); } e /= max(x, 3.0); if (e < frole) { frole = e; ou = x; } } g = autre; gt = t;
-    a = m; t0 = t; t += max(m * 0.94, 0.03);
+    a = m; t0 = t; t += select(max(m * 0.94, 0.03), max(m * 1.4, 0.2), PRESSE);
   }
   return Croise(1e4, 0, frole, ou);
 }
@@ -162,7 +163,7 @@ fn ecraser(i: i32, p0: vec3f, bp: vec3f, bd: vec3f, loin: f32) -> f32 {
   }
   return m;
 }
-var<private> detours: f32; var<private> lisiere: f32; var<private> grave: f32;
+var<private> detours: f32; var<private> lisiere: f32; var<private> grave: f32; var<private> seul: f32 = 1.0;
 fn chemin(i0: i32, p0: vec3f, d0: vec3f, w0: vec3f, V: vec3f, pixel: f32) -> vec3f {
   var T = vec3f(0.0); var i = i0; var p = p0; var d = d0; var w = w0; let SEUIL = 0.006; let pieces = i32(C.effort.z);
   for (var g = 0; g < pieces; g++) {
@@ -172,7 +173,7 @@ fn chemin(i0: i32, p0: vec3f, d0: vec3f, w0: vec3f, V: vec3f, pixel: f32) -> vec
       p += d * abs(r.t); var sort = vec3f(0.0); var q = d;
       if (r.metal) {
         if (i == 0 && abs(p.x) < 48.5) { T += w * C.rainure.rgb * mix(vec3f(1.0), C.rainure.rgb * 0.36, adoucir(0.05, 0.85, -champ(0, p).x)); w = vec3f(0.0); break; }
-        var n = penteMetal(i, p); let m = guilloche(i, p, n, V.yz, pixel); if (g == 0 && tours < 0.5 && abs(n.x) >= 0.75) { grave = 1.0; } let A = C.pieces[i].lame; let O = C.pieces[i].motif; if (g == 0 && tours < 0.5 && p.y < 45.0 && abs(n.x) < 0.93 && abs(p.z - O.x - O.y * (p.y + 18.25)) > mix(A.x, 0.44, adoucir(A.y, A.z, p.y)) - 0.25) { lisiere = 1.0; } let E = C.pieces[i].eclat; let f = adoucir(A.y, A.z, p.y); let b = E.w * adoucir(mix(0.72, 0.90, f), mix(0.94, 0.985, f), n.z) * step(p.z - O.x - O.y * (p.y + 18.25), A.x + 0.3) * select(1.0, 0.0, g == 0 && s == 0 && abs(r.t) < 0.6);
+        var n = penteMetal(i, p); let m = guilloche(i, p, n, V.yz, pixel * seul); if (g == 0 && tours < 0.5 && abs(n.x) >= 0.75) { grave = 1.0; } let A = C.pieces[i].lame; let O = C.pieces[i].motif; if (g == 0 && tours < 0.5 && p.y < 45.0 && abs(n.x) < 0.93 && abs(p.z - O.x - O.y * (p.y + 18.25)) > mix(A.x, 0.44, adoucir(A.y, A.z, p.y)) - 0.25) { lisiere = 1.0; } let E = C.pieces[i].eclat; let f = adoucir(A.y, A.z, p.y); let b = E.w * adoucir(mix(0.72, 0.90, f), mix(0.94, 0.985, f), n.z) * step(p.z - O.x - O.y * (p.y + 18.25), A.x + 0.3) * select(1.0, 0.0, g == 0 && s == 0 && abs(r.t) < 0.6);
         T += w * (C.ame.rgb * select(vec3f(1.0, 0.78, 0.62), vec3f(1.0), n.x * select(1.0, -1.0, i == 1) > 0.0) * O.z * m * (1.0 - b) + E.rgb * b); w *= (1.0 - m) * (1.0 - b); if (dot(d, n) > -0.05) { n = normalize(n - d * (dot(d, n) + 0.05)); } d = reflect(d, n); w *= C.ame.rgb; p += n * 0.03; continue;
       }
       if (r.t < 0.0) { sort = w; w = vec3f(0.0); }
@@ -236,13 +237,14 @@ fn rayon(q: vec2i, rang: f32) -> vec3f {
 }
 
 fn premier(q: vec2i) -> f32 { return select(f32(PAR) * (C.vue.w + f32((2 * q.x + 3 * q.y) & 31)), 0.0, C.vue.w < 0.0); }
-@group(0) @binding(2) var<storage, read> liste: array<u32>; @group(0) @binding(3) var<storage, read> compte: array<u32, 8>;`,v=`override PAR: i32 = 5; override ELAN: f32 = 0.35; override VISEE: f32 = 2.5; override COUPE: f32 = 0.05; override FERS: f32 = 0.75; override FONDU: f32 = 0.45; override ARETE: f32 = 1.6; override BORD: f32 = 0.3; override LOIN: f32 = 14.0; override PLAQUE: f32 = 0.8; override SERRE: f32 = 2.0; override LISSE: f32 = 0.35; override FLOU: f32 = 0.05; override REBOND: f32 = 5.0; override VIF: f32 = 0.8; override RETRAIT: f32 = 1.0; override GLISSE: f32 = 0.65; override TROUBLE: f32 = 6.0; override NETTETE: f32 = 1.2;
+@group(0) @binding(2) var<storage, read> liste: array<u32>; @group(0) @binding(3) var<storage, read> compte: array<u32, 8>;`,v=`override PRESSE: bool = false; override PAR: i32 = 5; override ELAN: f32 = 0.35; override VISEE: f32 = 2.5; override COUPE: f32 = 0.05; override FERS: f32 = 0.75; override FONDU: f32 = 0.45; override ARETE: f32 = 1.6; override BORD: f32 = 0.3; override LOIN: f32 = 14.0; override PLAQUE: f32 = 0.8; override SERRE: f32 = 2.0; override LISSE: f32 = 0.35; override FLOU: f32 = 0.05; override REBOND: f32 = 5.0; override VIF: f32 = 0.8; override RETRAIT: f32 = 1.0; override GLISSE: f32 = 0.65; override TROUBLE: f32 = 6.0; override NETTETE: f32 = 1.2;
 `;export const SUIVRE=v+n+`
 @group(0) @binding(4) var sortie: texture_storage_2d<rgba16float, write>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) {
-  if (g.x >= compte[0]) { return; } let u = liste[g.x]; let q = vec2i(i32(u & 65535u), i32(u >> 16u)); let i = f32(textureLoad(releve, q, 0).y >> 30u);
+  if (g.x >= compte[0]) { return; } let u = liste[g.x]; let q = vec2i(i32(u & 32767u), i32(u >> 16u)); let i = f32(textureLoad(releve, q, 0).y >> 30u);
+  if (PRESSE && (u & 32768u) != 0u) { seul = 4.0; }
   let c = coder(rayon(q, premier(q))); textureStore(sortie, q, vec4f(c, i + min(detours, 3.0) * 0.25 + lisiere * 0.125 + grave * 0.0625));
-}`,REPERER=r+`
+}`,REPERER=t+`
 @group(0) @binding(1) var trajets: texture_2d<f32>; @group(0) @binding(2) var<storage, read> liste: array<u32>; @group(0) @binding(3) var<storage, read_write> compte: array<atomic<u32>, 8>; @group(0) @binding(4) var<storage, read_write> suite: array<u32>;
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) {
   if (g.x >= atomicLoad(&compte[0])) { return; } let u = liste[g.x]; let q = vec2i(i32(u & 65535u), i32(u >> 16u)); let o = textureLoad(trajets, q, 0); let fin = vec2i(C.taille.xy) - 1; var saut = 0.0;
@@ -253,7 +255,96 @@ fn premier(q: vec2i) -> f32 { return select(f32(PAR) * (C.vue.w + f32((2 * q.x +
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) {
   if (g.x >= compte[1]) { return; } let u = liste[g.x]; let q = vec2i(i32(u & 65535u), i32(u >> 16u)); var s = textureLoad(trajets, q, 0); let r = premier(q); let i = s.a;
   for (var k = 1; k < PAR; k++) { s += vec4f(coder(rayon(q, r + f32(k))), 0.0); } textureStore(sortie, q, vec4f(s.rgb / f32(PAR), i));
-}`,MEMOIRE=r+i+`
+}`;const u=`
+fn large() -> i32 { return (i32(C.taille.x) + 3) / 4; }`;export const CHOISIR=t+i+u+`
+@group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read_write> liste: array<u32>; @group(0) @binding(3) var<storage, read_write> compte: array<atomic<u32>, 24>; @group(0) @binding(4) var<storage, read_write> masque: array<u32>; @group(0) @binding(5) var avant: texture_2d<f32>;
+
+var<workgroup> Y: array<f32, 1296>; var<workgroup> proche: array<atomic<u32>, 3>; var<workgroup> recul: array<vec4i, 3>; var<workgroup> nb: atomic<u32>; var<workgroup> vus: atomic<u32>; var<workgroup> histo: array<atomic<u32>, 16>; var<workgroup> base: u32;
+fn ecart(k: i32, e: i32, o: f32) -> f32 { let a = Y[k + e]; let b = Y[k - e]; return abs(select(a, o, a < 0.0) + select(b, o, b < 0.0) - 2.0 * o); }
+
+fn paire(k: i32, e: i32, o: f32) -> f32 { let a = Y[k + e]; let b = Y[k - e]; return select(abs(a + b - 2.0 * o), 999.0, min(a, b) < 0.0); }
+fn relief(k: i32) -> vec2f { let o = Y[k]; if (o < 0.0) { return vec2f(-1.0); } return 0.5 * vec2f(max(max(max(ecart(k, 1, o), ecart(k, 2, o)), max(ecart(k, 36, o), ecart(k, 72, o))), max(max(ecart(k, 35, o), ecart(k, 70, o)), max(ecart(k, 37, o), ecart(k, 74, o)))), min(paire(k, 1, o), paire(k, 36, o))); }
+
+fn dAvant(q: vec2i, z: u32) -> vec2f { let s = enScene(enPoint(image(vec2f(q) + 0.5), z)); let a = C.vpAvant * vec4f(s, 1.0); var u = (a.xy / a.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy; if ((z >> 31u) != 0u) { let b = C.vp * vec4f(s, 1.0); u += vec2f(q) + 0.5 - (b.xy / b.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy; } return u * C.avant.xy / C.taille.xy - 0.5; }
+@compute @workgroup_size(8, 8) fn main(@builtin(workgroup_id) W: vec3u, @builtin(local_invocation_id) M: vec3u, @builtin(local_invocation_index) moi: u32) {
+  let tuile = vec2i(W.xy) * 32 + vec2i(C.boite.xy); let ici = vec2i(M.xy) * 4; let coin = tuile + ici; let l = vec2i(C.taille.xy); var pieces = 0u; var n = 0u; var pres = vec3u(99u); var rep = vec3u(0u);
+  for (var k = 0; k < 16; k++) { let e = vec2i(k & 3, k >> 2u); if (any(coin + e >= l)) { continue; } let i = textureLoad(releve, coin + e, 0).y >> 30u; if (i == 0u) { continue; } pieces |= i << (2u * u32(k)); n++; let d = u32((e.x - 1) * (e.x - 1) + (e.y - 1) * (e.y - 1)); if (d < pres[i - 1u]) { pres[i - 1u] = d; rep[i - 1u] = u32(k); } }
+  if (n > 0u) { atomicAdd(&vus, n); for (var i = 0u; i < 3u; i++) { if (pres[i] < 99u) { let p = vec2u(ici) + vec2u(rep[i] & 3u, rep[i] >> 2u); let d = vec2i(p) - 16; atomicMax(&proche[i], ((1023u - u32(d.x * d.x + d.y * d.y)) << 10u) | (p.y << 5u) | p.x); } } }
+
+  workgroupBarrier(); if (moi == 0u) { for (var i = 0; i < 3; i++) { let a = atomicLoad(&proche[i]); if (a == 0u) { continue; } let q = tuile + vec2i(i32(a & 31u), i32((a >> 5u) & 31u)); recul[i] = vec4i(vec2i(round(dAvant(q, textureLoad(releve, q, 0).x))) - q, 1, 0); } }
+  var bits = 0u; var seuls = 0u; var mot = 0u; let A = vec2i(C.avant.xy);
+  for (var i = 0; i < 3; i++) {
+    let r = workgroupUniformLoad(&recul[i]); if (r.z == 0) { continue; }
+    if (C.seuils.z > 0.5) { let o = tuile + r.xy - 2; for (var k = i32(moi); k < 1296; k += 64) { let q = o + vec2i(k % 36, k / 36); var y = -1.0; if (all(q >= vec2i(0)) && all(q < A)) { let t = textureLoad(avant, q, 0); if (i32(t.a) == i + 1) { y = dot(t.rgb, vec3f(144.0, 283.0, 53.0)); } } Y[k] = y; } workgroupBarrier(); }
+    if (pres[i] < 99u) {
+      mot |= (rep[i] << (16u + 4u * u32(i))) | (1u << (28u + u32(i))); bits |= 1u << rep[i];
+      for (var k = 0; k < 16; k++) { if (((pieces >> (2u * u32(k))) & 3u) != u32(i + 1)) { continue; } let e = vec2i(k & 3, k >> 2u); var c = vec2f(-1.0); if (C.seuils.z > 0.5) { c = relief((ici.y + e.y + 2) * 36 + ici.x + e.x + 2); } if (c.x < 0.0) { c = C.seuils.xx; }
+        if ((k & 5) == 0) { let h = vec2u(clamp(log2(max(c, vec2f(0.01))) + 1.0, vec2f(0.0), vec2f(7.0))); atomicAdd(&histo[h.x], 4u); atomicAdd(&histo[8u + h.y], 4u); } if (c.x >= C.seuils.x) { if (((e.x + e.y) & 1) == 0 || c.y >= C.seuils.y) { bits |= 1u << u32(k); } } else if (u32(k) == rep[i]) { seuls |= 1u << u32(k); } }
+    }
+  }
+  if (all(coin < l)) { masque[(coin.y >> 2u) * large() + (coin.x >> 2u)] = mot | bits; } var rang = 0u; if (bits != 0u) { rang = atomicAdd(&nb, countOneBits(bits)); }
+  workgroupBarrier(); if (moi == 0u) { let s = atomicLoad(&nb); if (s > 0u) { base = atomicAdd(&compte[0], s); atomicAdd(&compte[2], atomicLoad(&vus)); for (var k = 0; k < 16; k++) { atomicAdd(&compte[8 + k], atomicLoad(&histo[k])); } } } rang += workgroupUniformLoad(&base);
+  while (bits != 0u) { let k = firstTrailingBit(bits); bits &= bits - 1u; liste[rang] = (u32(coin.x) + (k & 3u)) | (((seuls >> k) & 1u) << 15u) | ((u32(coin.y) + (k >> 2u)) << 16u); rang++; }
+}`;const s=t+i+u+`
+var<private> qui: u32;
+fn carre(b: vec2i) -> u32 { if (any(b < vec2i(0)) || any(b * 4 >= vec2i(C.taille.xy))) { return 0u; } return masque[b.y * large() + b.x]; }
+fn estSuivi(m: u32, q: vec2i) -> bool { return ((m >> u32((q.x & 3) + 4 * (q.y & 3))) & 1u) == 1u; }
+fn prendre(q: vec2i) -> vec4f { let t = textureLoad(trajets, q, 0); return select(vec4f(0.0), t, u32(t.a) == qui); }
+
+fn place(m: u32, b: vec2i) -> vec2i { let k = i32((m >> (12u + 4u * qui)) & 15u); return b * 4 + vec2i(k & 3, k >> 2u); }
+fn ya(m: u32) -> bool { return ((m >> (27u + qui)) & 1u) == 1u; }`;export const TAMISER=s+`
+override LISSE: f32 = 0.35;
+@group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read> liste: array<u32>; @group(0) @binding(3) var<storage, read> compte: array<u32, 24>; @group(0) @binding(4) var sortie: texture_storage_2d<rgba16float, write>; @group(0) @binding(5) var trajets: texture_2d<f32>; @group(0) @binding(6) var<storage, read> masque: array<u32>;
+const PRES = array<vec2i, 12>(vec2i(-1, 0), vec2i(1, 0), vec2i(0, -1), vec2i(0, 1), vec2i(-1, -1), vec2i(1, -1), vec2i(-1, 1), vec2i(1, 1), vec2i(-2, 0), vec2i(2, 0), vec2i(0, -2), vec2i(0, 2));
+
+fn lire(q: vec2i) -> vec4f { if (any(q < vec2i(0))) { return vec4f(0.0); } let b = q >> vec2u(2u); let m = carre(b); if (estSuivi(m, q)) { let t = prendre(q); if (t.a > 0.0) { return t; } } if (ya(m)) { return prendre(place(m, b)); } return vec4f(0.0); }
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) ici: vec3u) {
+  if (ici.x >= compte[0]) { return; } let ou = liste[ici.x]; let q = vec2i(i32(ou & 32767u), i32(ou >> 16u)); let fin = vec2i(C.taille.xy) - 1; let o = textureLoad(trajets, q, 0); qui = u32(o.a); var c = o.rgb; let tours = floor(fract(o.a) * 4.0); let lisiere = fract(o.a * 4.0) > 0.4;
+
+  { var bas = vec3f(9.0); var haut = vec3f(-9.0); var n = 0; for (var k = 0; k < 12; k++) { let v = q + PRES[k]; if (any(v < vec2i(0)) || !estSuivi(carre(v >> vec2u(2u)), v)) { continue; } let t = prendre(v); if (t.a > 0.0) { bas = min(bas, t.rgb); haut = max(haut, t.rgb); n++; } } if (n > 3) { c = clamp(c, bas, haut); } }
+  if (lisiere || tours > 0.5) { let p = enPoint(image(vec2f(q) + 0.5), textureLoad(releve, q, 0).x);
+    if (lisiere) { let w = p + vec3f(0.0, 1.0, C.pieces[qui - 1u].motif.y) * 0.9; let b = C.vp * vec4f(vec3f(w.x, w.z, -w.y) * 0.001, 1.0); let v = ((b.xy / b.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy - 0.5 - vec2f(q)) / 7.0; var s = vec4f(c, 1.0);
+      for (var k = -7; k <= 7; k++) { let t = lire(min(q + vec2i(round(v * f32(k))), fin)); if (k != 0 && t.a > 0.0 && fract(t.a * 4.0) > 0.4) { s += vec4f(t.rgb, 1.0) * (1.0 - abs(f32(k)) / 8.0); } } c = s.rgb / s.a; }
+    if (tours > 0.5) { let rayon = clamp(LISSE * C.taille.y / (length(p - C.cam.xyz) * 2.0 * length(C.vers[2].xyz)), 0.0, 9.0); var perdu = tours > 1.5;
+      if (rayon > 0.7) { for (var k = 0; k < 4 && !perdu; k++) { let t = lire(min(q + vec2i(round(vec2f(f32(k % 2) - 0.5, f32(k / 2) - 0.5) * 1.3 * rayon)), fin)); perdu = t.a > 0.0 && fract(t.a) > 0.45; }
+        if (perdu) { var s = vec4f(c, 1.0); var n = select(0.0, 1.0, tours > 1.5); for (var k = 1; k < 14; k++) { let a = 2.39996 * f32(k); let t = lire(min(q + vec2i(round(vec2f(cos(a), sin(a)) * rayon * sqrt(f32(k) / 13.0))), fin)); if (t.a > 0.0 && fract(t.a) > 0.2) { s += vec4f(t.rgb, 1.0); n += select(0.0, 1.0, fract(t.a) > 0.45); } } c = mix(c, s.rgb / s.a, adoucir(0.4, 0.9, n / s.a)); } } } }
+  textureStore(sortie, q, vec4f(c, o.a));
+}`,COMPLETER=s+`
+@group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read> masque: array<u32>; @group(0) @binding(4) var sortie: texture_storage_2d<rgba16float, write>; @group(0) @binding(6) var trajets: texture_2d<f32>; @group(0) @binding(7) var avant: texture_2d<f32>;
+
+var<workgroup> M: array<u32, 100>; var<workgroup> R: array<vec4f, 100>; var<private> origine: vec2i;
+fn ou(q: vec2i) -> i32 { let b = (q >> vec2u(2u)) - origine; return b.y * 10 + b.x; }
+fn pris(q: vec2i) -> vec4f { if (!estSuivi(M[ou(q)], q)) { return vec4f(0.0); } return prendre(q); }
+fn unis(a: vec4f, b: vec4f) -> f32 { let d = 480.0 * dot(abs(a.rgb - b.rgb), vec3f(0.3, 0.59, 0.11)) + 2.0; return select(0.0, 1.0 / (d * d), a.a > 0.0 && b.a > 0.0); }
+fn deduire(q: vec2i) -> vec4f {
+  let a = pris(q - vec2i(1, 0)); let b = pris(q + vec2i(1, 0)); let c = pris(q - vec2i(0, 1)); let d = pris(q + vec2i(0, 1)); let h = unis(a, b); let v = unis(c, d);
+  if (h + v > 0.0) { return vec4f((h * (a.rgb + b.rgb) + v * (c.rgb + d.rgb)) / (2.0 * (h + v)), select(c.a, a.a, h > v)); }
+  var s = vec4f(a.rgb, 1.0) * step(0.5, a.a) + vec4f(b.rgb, 1.0) * step(0.5, b.a) + vec4f(c.rgb, 1.0) * step(0.5, c.a) + vec4f(d.rgb, 1.0) * step(0.5, d.a); var marque = max(max(a.a, b.a), max(c.a, d.a)); let u = (q - 1) >> vec2u(2u);
+  for (var k = 0; k < 4; k++) { let e = u + vec2i(k & 1, k >> 1u); let i = (e.y - origine.y) * 10 + e.x - origine.x; let m = M[i]; if (!ya(m)) { continue; } let o = place(m, e); let l = max(1.0 - abs(vec2f(o - q)) * 0.25, vec2f(0.0)); var t = R[i]; if (u32(t.a) != qui) { t = prendre(o); } if (t.a > 0.0) { s += vec4f(t.rgb, 1.0) * (0.8 * l.x * l.y + 1e-3); marque = max(marque, t.a); } }
+  if (s.a <= 0.0) { return vec4f(0.0); } return vec4f(s.rgb / s.a, marque);
+}
+
+fn memoriser(q: vec2i, z: u32, c: vec3f) -> vec4f {
+  let L = C.memo; let moi = f32(qui); let fin = vec2i(C.taille.xy) - 1; let seul = vec4f(c, moi + 0.0078125); let p = enPoint(image(vec2f(q) + 0.5), z); let a = C.vpAvant * vec4f(enScene(p), 1.0); var u = (a.xy / a.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy - 0.5; if ((z >> 31u) != 0u) { let b = C.vp * vec4f(enScene(p), 1.0); u += vec2f(q) - ((b.xy / b.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy - 0.5); }
+  if (any(C.avant.xy != C.taille.xy)) { u = (u + 0.5) * C.avant.xy / C.taille.xy - 0.5; } let finA = vec2i(C.avant.xy) - 1; let i = vec2i(floor(u)); let f = u - vec2f(i); if (any(i < vec2i(0)) || any(i >= finA)) { return seul; }
+  let X = array<f32, 4>(f.x * (-0.5 + f.x * (1.0 - 0.5 * f.x)), 1.0 + f.x * f.x * (-2.5 + 1.5 * f.x), f.x * (0.5 + f.x * (2.0 - 1.5 * f.x)), f.x * f.x * (-0.5 + 0.5 * f.x)); let Y = array<f32, 4>(f.y * (-0.5 + f.y * (1.0 - 0.5 * f.y)), 1.0 + f.y * f.y * (-2.5 + 1.5 * f.y), f.y * (0.5 + f.y * (2.0 - 1.5 * f.y)), f.y * f.y * (-0.5 + 0.5 * f.y)); var doux = vec4f(0.0); var net = vec3f(0.0); var plein = true; var age = 63.0;
+  for (var k = 0; k < 16; k++) { let e = vec2i(k & 3, k >> 2u); let t = textureLoad(avant, clamp(i + e - 1, vec2i(0), finA), 0); if (floor(t.a) != moi) { plein = false; continue; } net += t.rgb * X[e.x] * Y[e.y]; if ((e.x == 1 || e.x == 2) && (e.y == 1 || e.y == 2)) { let w = abs(f32(2 - e.x) - f.x) * abs(f32(2 - e.y) - f.y); if (w > 0.02) { doux += vec4f(t.rgb, 1.0) * w; age = min(age, floor(fract(t.a) * 128.0)); } } }
+  if (doux.a < 0.02) { return seul; } var h = select(doux.rgb / doux.a, net, plein); var m = c; var v = c * c; var n = 1.0;
+  for (var k = 0; k < 9; k++) { if (k == 4) { continue; } let t = pris(min(q + vec2i(k % 3, k / 3) - 1, fin)); if (t.a > 0.0) { m += t.rgb; v += t.rgb * t.rgb; n += 1.0; } }
+  m /= n; v = sqrt(max(v / n - m * m, vec3f(0.0))) * L.y + L.z; h = mix(clamp(h, m - v, m + v), c, max(1.0 / (age + 1.0), L.x));
+  let pas = exp2(floor(log2(max(h, vec3f(0.001)))) - 10.0); h = (floor(h / pas + fract(52.9829189 * fract(dot(vec2f(q) + 5.588238 * L.w, vec2f(0.06711056, 0.00583715))))) + 0.25) * pas;
+  return vec4f(h, moi + min(age + 1.0, select(63.0, floor(1.0 / L.x), L.x > 0.0)) * 0.0078125);
+}
+@compute @workgroup_size(8, 8) fn main(@builtin(workgroup_id) W: vec3u, @builtin(local_invocation_id) J: vec3u, @builtin(local_invocation_index) moi: u32) {
+  let coin = vec2i(W.xy) * 32 + vec2i(C.boite.zw) + vec2i(J.xy) * 4; let l = vec2i(C.taille.xy); origine = (vec2i(W.xy) * 32 + vec2i(C.boite.zw)) / 4 - 1;
+  for (var k = i32(moi); k < 100; k += 64) { let b = origine + vec2i(k % 10, k / 10); let m = carre(b); M[k] = m; if (((m >> 28u) & 7u) != 0u) { qui = firstTrailingBit(m >> 28u) + 1u; R[k] = prendre(place(m, b)); } } workgroupBarrier();
+  let m = M[(i32(J.y) + 1) * 10 + i32(J.x) + 1]; let vide = ((m >> 28u) & 7u) == 0u;
+  for (var k = 0; k < 16; k++) {
+    let q = coin + vec2i(k & 3, k >> 2u); if (any(q >= l)) { continue; } var o = vec4f(0.0);
+    if (!vide) { let g = textureLoad(releve, q, 0).xy; qui = g.y >> 30u; if (qui != 0u) { if (((m >> u32(k)) & 1u) == 1u) { o = textureLoad(trajets, q, 0); } else { o = deduire(q); } if (o.a > 0.0) { if (C.memo.x < 1.0) { o = memoriser(q, g.x, o.rgb); } else { o.a = f32(qui) + 0.0078125; } } } }
+    textureStore(sortie, q, o);
+  }
+}`,MEMOIRE=t+i+`
 override FILE: f32 = 3.0; override LISSE: f32 = 0.35;
 @group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read> liste: array<u32>; @group(0) @binding(3) var<storage, read> compte: array<u32, 8>; @group(0) @binding(4) var sortie: texture_storage_2d<rgba16float, write>; @group(0) @binding(5) var trajets: texture_2d<f32>; @group(0) @binding(6) var reprises: texture_2d<f32>; @group(0) @binding(7) var avant: texture_2d<f32>;
 fn lire(q: vec2i) -> vec4f { let r = textureLoad(reprises, q, 0); return select(textureLoad(trajets, q, 0), r, r.a > 0.0); }
@@ -286,13 +377,13 @@ fn suite(q: vec2i) {
   textureStore(sortie, q, vec4f(h, qui + min(age + 1.0, select(63.0, floor(1.0 / L.x), L.x > 0.0)) * 0.0078125));
 }
 @compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) { if (g.x >= compte[0]) { return; } let ou = liste[g.x]; suite(vec2i(i32(ou & 65535u), i32(ou >> 16u))); }
-`;const c=(e,t)=>r+(e?i:"")+(t?`
+`;const c=(e,r)=>t+(e?i:"")+(r?`
 @group(1) @binding(0) var lin: sampler; @group(1) @binding(1) var cubeS: texture_cube<f32>; @group(1) @binding(2) var fin8: sampler; @group(1) @binding(3) var grav: texture_2d<f32>; @group(1) @binding(4) var tPeau: texture_2d<f32>; @group(1) @binding(5) var tRelief: texture_2d<f32>; @group(1) @binding(6) var plaques: texture_2d<f32>; @group(1) @binding(7) var sens: texture_2d<f32>;
 `:`
 @group(1) @binding(0) var lin: sampler; @group(1) @binding(5) var cubeS: texture_cube<f32>; @group(1) @binding(7) var fin8: sampler; @group(1) @binding(8) var grav: texture_2d<f32>; @group(2) @binding(0) var trajets: texture_2d<f32>;
 `)+`
-struct S { @builtin(position) q: vec4f, @location(0) @interpolate(perspective, centroid) p: vec3f, @location(1) @interpolate(perspective, centroid) n: vec3f, @location(2) @interpolate(perspective, centroid) s0: vec4f, @location(3) @interpolate(perspective, centroid) s1: vec4f, @location(4) @interpolate(perspective, centroid) s2: vec4f, @location(5) @interpolate(perspective, centroid) s3: vec4f, @location(6) @interpolate(perspective, centroid) mo: vec2f${e?", @location(7) @interpolate(flat) e: u32":""}${t?", @location(8) @interpolate(perspective, centroid) grain: vec3f, @location(9) @interpolate(perspective, centroid) peau: vec2f, @location(10) @interpolate(flat) u1: vec3f, @location(11) @interpolate(flat) u2: vec3f":""} }
-@vertex fn sommet(@location(0) a: vec4f, @location(1) m: vec2u, @location(2) n: vec2f, @location(3) s0: vec4f, @location(4) s1: vec4f, @location(5) s2: vec4f, @location(6) s3: vec4f, @location(7) o: vec4f${t?", @location(8) pl: vec2u":""}${e?", @builtin(instance_index) e: u32":""}) -> S { var s: S; s.p = C.lo.xyz + a.xyz * C.et.xyz; s.n = deplier(n); ${t?"s.grain = exp2((o.yzw * 255.0 - 128.0) * 0.01 * C.grain.x); let pa = textureLoad(plaques, vec2u(0u, pl.x), 0); let pb = textureLoad(plaques, vec2u(1u, pl.x), 0); s.peau = vec2f(dot(pa.xyz, s.p) + pa.w, dot(pb.xyz, s.p) + pb.w); s.u1 = pa.xyz / max(length(pa.xyz), 1e-6); s.u2 = pb.xyz / max(length(pb.xyz), 1e-6);":""} s.s0 = s0 * vec4f(3.5449077, 2.2, 2.2, 2.2); s.s1 = s1 * 2.2; s.s2 = s2 * 2.2; s.s3 = s3 * 2.2; s.mo = vec2f(f32(m.x), o.x); ${e?"s.e = e; s.q = C.vp * vec4f(devier(enScene(s.p), e), 1.0);":"s.q = C.vp * vec4f(vec3f(s.p.x, s.p.z, -s.p.y) * 0.001, 1.0);"} return s; }
+struct S { @builtin(position) q: vec4f, @location(0) @interpolate(perspective, centroid) p: vec3f, @location(1) @interpolate(perspective, centroid) n: vec3f, @location(2) @interpolate(perspective, centroid) s0: vec4f, @location(3) @interpolate(perspective, centroid) s1: vec4f, @location(4) @interpolate(perspective, centroid) s2: vec4f, @location(5) @interpolate(perspective, centroid) s3: vec4f, @location(6) @interpolate(perspective, centroid) mo: vec2f${e?", @location(7) @interpolate(flat) e: u32":""}${r?", @location(8) @interpolate(perspective, centroid) grain: vec3f, @location(9) @interpolate(perspective, centroid) peau: vec2f, @location(10) @interpolate(flat) u1: vec3f, @location(11) @interpolate(flat) u2: vec3f":""} }
+@vertex fn sommet(@location(0) a: vec4f, @location(1) m: vec2u, @location(2) n: vec2f, @location(3) s0: vec4f, @location(4) s1: vec4f, @location(5) s2: vec4f, @location(6) s3: vec4f, @location(7) o: vec4f${r?", @location(8) pl: vec2u":""}${e?", @builtin(instance_index) e: u32":""}) -> S { var s: S; s.p = C.lo.xyz + a.xyz * C.et.xyz; s.n = deplier(n); ${r?"s.grain = exp2((o.yzw * 255.0 - 128.0) * 0.01 * C.grain.x); let pa = textureLoad(plaques, vec2u(0u, pl.x), 0); let pb = textureLoad(plaques, vec2u(1u, pl.x), 0); s.peau = vec2f(dot(pa.xyz, s.p) + pa.w, dot(pb.xyz, s.p) + pb.w); s.u1 = pa.xyz / max(length(pa.xyz), 1e-6); s.u2 = pb.xyz / max(length(pb.xyz), 1e-6);":""} s.s0 = s0 * vec4f(3.5449077, 2.2, 2.2, 2.2); s.s1 = s1 * 2.2; s.s2 = s2 * 2.2; s.s3 = s3 * 2.2; s.mo = vec2f(f32(m.x), o.x); ${e?"s.e = e; s.q = C.vp * vec4f(devier(enScene(s.p), e), 1.0);":"s.q = C.vp * vec4f(vec3f(s.p.x, s.p.z, -s.p.y) * 0.001, 1.0);"} return s; }
 fn jour(s: S, d: vec3f) -> f32 {
   let x = d.x; let y = d.y; let z = d.z;
   return dot(s.s0, vec4f(0.282095, 0.488603 * y, 0.488603 * z, 0.488603 * x)) + dot(s.s1, vec4f(1.092548 * x * y, 1.092548 * y * z, 0.315392 * (3.0 * z * z - 1.0), 1.092548 * x * z)) + dot(s.s2, vec4f(0.546274 * (x * x - y * y), 0.590044 * y * (3.0 * x * x - y * y), 2.890611 * x * y * z, 0.457045 * y * (5.0 * z * z - 1.0))) + dot(s.s3, vec4f(0.373176 * z * (5.0 * z * z - 3.0), 0.457045 * x * (5.0 * z * z - 1.0), 1.445306 * z * (x * x - y * y), 0.590044 * x * (x * x - 3.0 * y * y)));
@@ -302,7 +393,7 @@ fn finir(L: vec3f, tenue: f32, gris: vec2f) -> vec4f {
   var c = pow(max(L, vec3f(0.0)), vec3f(1.0 / 2.2)); c = max((c - 0.5) * C.sortie.x + 0.5, vec3f(0.0)); let h = max(c.r, max(c.g, c.b)); let e = C.fini.x; let k = 1.0 - e; let rond = select(c, 1.0 - e * exp((k - c) / e), c >= vec3f(k)); let tenu = c * select(h, 1.0 - e * exp((k - h) / e), h > k) / max(h, 1e-4); c = mix(rond, tenu, tenue * (1.0 - adoucir(1.35, 2.1, h)));
   if (gris.x > 0.0) { let y = dot(c, vec3f(0.2126, 0.7152, 0.0722)); c = clamp(mix(vec3f(y), c, mix(gris.x, gris.y, adoucir(0.3, 0.9, y))), vec3f(0.0), vec3f(1.0)); } return vec4f(mix(C.fond.rgb, c, C.sortie.y), 1.0);
 }`,l=`  if (!auTravers(s.q.xy / C.taille.zw * vec2f(2.0, -2.0) + vec2f(-1.0, 1.0), s.p, s.e)) { discard; }
-`,u=e=>c(e)+`
+`,x=e=>c(e)+`
 @fragment fn point(s: S) -> @location(0) vec4f {
 ${e?l:""}  var N = normalize(s.n); let V = normalize(C.cam.xyz - s.p); var base = C.or.rgb; var rug = C.or.a; let m = s.mo.x; let gx = dpdx(N); let gy = dpdy(N); var ecart = dot(gx, gx) + dot(gy, gy); let g = s.p.x < 0.0; let A = select(C.mgb, C.mga, g); let q = s.p.yz - A.xy; let uv = vec2f(q.x * A.z, select(C.mgl.y, C.mgl.x, g) - q.y * A.w);
   let t = textureSampleGrad(grav, fin8, uv, dpdx(uv), dpdy(uv)).rgb; let D = C.gorgeD; let G = select(D, C.gorgeG, g); let d = length(s.p - G.xyz) - G.w; let u = max(fwidth(d), 1e-4);
@@ -312,7 +403,7 @@ ${e?l:""}  var N = normalize(s.n); let V = normalize(C.cam.xyz - s.p); var base 
   let r = rug * vec4f(-1.0, -0.0275, -0.572, 0.022) + vec4f(1.0, 0.0425, 1.04, -0.04); let a = min(r.x * r.x, exp2(-9.28 * nv)) * r.x + r.y; let b = vec2f(-1.04, 1.04) * a + r.zw; var L = (base * b.x + b.y) * mix(base * C.inter.rgb * mix(C.inter.a, 1.0, o), reflet, j);
   { let e = abs(d) - C.gorge.x; let dedans = adoucir(0.55, 0.8, dot(N, normalize(select(C.cd.xyz, C.cg.xyz, g) - s.p))); let fil = C.gorge.w / max(C.gorge.w, u) * (1.0 - adoucir(0.0, max(C.gorge.w, u), abs(e))); L *= mix(vec3f(1.0), C.gorgeT.rgb, dedans * C.gorge.z * (1.0 - adoucir(-C.gorge.y, C.gorge.y, e))) * (1.0 - 0.6 * dedans * fil); }
   if (m > 1.5 && m < 2.5) { L = vec3f(0.012) * o + studio(R, 0.6) * 0.03 * j; } L *= C.sortie.z; let lu = dot(L, vec3f(0.2126, 0.7152, 0.0722)); return finir(mix(vec3f(lu), L, C.sortie.w), C.teint.z, C.teint.xy);
-}`;export const METAL=u(!1),METAL_DEVIE=u(!0);const g=`
+}`;export const METAL=x(!1),METAL_DEVIE=x(!0);const y=`
 
 fn tirage(p: vec3i) -> f32 { let q = vec3u(p + 65536) * vec3u(1597334673u, 3812015801u, 2798796415u); var n = (q.x ^ q.y ^ q.z) * 1597334673u; n ^= n >> 15u; return f32(n & 65535u) / 65535.0; }
 fn bruit(q: vec3f) -> f32 {
@@ -338,18 +429,18 @@ fn longer(p: vec3f, n: vec3f) -> Long {
   let d = p - select(C.cd.xyz, C.cg.xyz, g); let e1 = C.lentille[k].xyz; let e2 = C.lentille[k + 1].xyz; let e3 = C.lentille[k + 2].xyz; let a = dot(d, e1); let b = dot(d, e2); let t = atan2(b, a) / 6.2831853 + 0.5; let R = sensDe(t, select(3, 2, g)); let s = length(vec2f(a, b)) - R.x;
   if (s < 1.02) { let c = normalize(vec2f(a, b)); let u = normalize(R.y * c + R.x * vec2f(-c.y, c.x)); let plat = abs(dot(n, e3)) > 0.7; let dehors = plat || dot(n, d) > 0.0; return Long((1.0 - pince) * (1.0 - soude) * select(0.3, 1.0, dehors), vec3f(select(100.0 + dot(d, e3) + select(50.0, 0.0, dehors), s * R.x / length(R.xy), plat), t, 1.0), e1 * u.x + e2 * u.y); }
   return Long(0.0, vec3f(0.0), vec3f(0.0, 1.0, 0.0));
-}`,s=(e,t)=>c(e,!0)+(t?g:"")+`
+}`,p=(e,r)=>c(e,!0)+(r?y:"")+`
 @fragment fn point(s: S) -> @location(0) vec4f {
 ${e?l:""}  var N = normalize(s.n); let V = normalize(C.cam.xyz - s.p); var base = C.or.rgb; var rug = C.or.a; let m = s.mo.x; let gauche = s.p.x < 0.0;
 
-  let empreinte = fwidth(s.peau); let ou = s.peau / C.planche.xy; let pres = 1.0 - adoucir(4.0, 9.0, max(empreinte.x, empreinte.y)); let couleur = textureSample(tPeau, fin8, ou).rgb; ${t?"let pixel = length(fwidth(s.p)) * 0.7;":""}
+  let empreinte = fwidth(s.peau); let ou = s.peau / C.planche.xy; let pres = 1.0 - adoucir(4.0, 9.0, max(empreinte.x, empreinte.y)); let couleur = textureSample(tPeau, fin8, ou).rgb; ${r?"let pixel = length(fwidth(s.p)) * 0.7;":""}
   { let q = ou * vec2f(0.5, 1.0); var c = vec2f(textureSample(tRelief, fin8, q).r, textureSample(tRelief, fin8, q + vec2f(0.5, 0.0)).r) * 2.0 - 1.003922; c *= (0.225 + 0.675 * c * c) * C.planche.w * pres; N = normalize(N + s.u1 * c.x + s.u2 * c.y); }
   let gx = dpdx(N); let gy = dpdy(N); var ecart = dot(gx, gx) + dot(gy, gy);
 
   let A = select(C.mgb, C.mga, gauche); let q = s.p.yz - A.xy; let t = textureSample(grav, fin8, vec2f(q.x * A.z, select(C.mgl.y, C.mgl.x, gauche) - q.y * A.w)).rgb; let D = C.gorgeD; let G = select(D, C.gorgeG, gauche); let d = length(s.p - G.xyz) - G.w; let large = max(fwidth(d), 1e-4);
-  var ici = select(0.0, 1.0, abs(s.p.x) >= 50.0 && N.x * sign(s.p.x) <= -0.6 && q.x >= 0.0 && s.p.y <= select(C.mgl.w, C.mgl.z, gauche) && q.y >= 0.0 && m <= 0.5); ${t?"if (s.p.x >= 0.0 && s.p.y >= C.grain.y && s.p.y <= C.grain.z) { ici = 0.0; }      // le code de couleur du scan (GD, l'or) ne vaut pas pour les autres teintes":""}
+  var ici = select(0.0, 1.0, abs(s.p.x) >= 50.0 && N.x * sign(s.p.x) <= -0.6 && q.x >= 0.0 && s.p.y <= select(C.mgl.w, C.mgl.z, gauche) && q.y >= 0.0 && m <= 0.5); ${r?"if (s.p.x >= 0.0 && s.p.y >= C.grain.y && s.p.y <= C.grain.z) { ici = 0.0; }      // le code de couleur du scan (GD, l'or) ne vaut pas pour les autres teintes":""}
   let trace = t.r * ici; N = normalize(N + vec3f(0.0, (t.gb * 2.0 - 1.004) * 25.0 * C.laser.w * ici)); base *= mix(vec3f(1.0), C.laser.rgb, trace); let poli = rug; rug = mix(rug, C.fini.w, trace);
-  if (m > 0.5 && m < 1.5) { base = C.satin.rgb; rug = C.satin.a; } else if (m > 2.5) { base = C.creuxM.rgb; rug = C.creuxM.a; }${t?`
+  if (m > 0.5 && m < 1.5) { base = C.satin.rgb; rug = C.satin.a; } else if (m > 2.5) { base = C.creuxM.rgb; rug = C.creuxM.a; }${r?`
 
   var travers = vec3f(0.0); var etale = 0.0;
   { var L = Long(0.0, vec3f(0.0), vec3f(0.0)); if (m < 0.5) { L = longer(s.p, N); } var la = L.f * (1.0 - trace); var sombre = C.patine.a * (1.0 - adoucir(0.35, 0.95, s.mo.y)) * step(m, 1.5);
@@ -362,7 +453,7 @@ ${e?l:""}  var N = normalize(s.n); let V = normalize(C.cam.xyz - s.p); var base 
     if (C.mat.x > 0.0) { let f = 1.0 - adoucir(0.3, 0.9, pixel / C.mat.y); if (f > 0.0) { let c = s.p / C.mat.y; N = normalize(N + C.mat.x * f * (1.0 - trace) * vec3f(bruit(c), bruit(c + 31.7), bruit(c + 71.3))); } rug = sqrt(rug * rug + C.mat.x * C.mat.x * (1.0 - f * f) * 0.3); }
     base *= mix(vec3f(1.0), C.patine.rgb, clamp(sombre, 0.0, 1.0)); }`:""}
   ecart = min(0.5 * ecart, 0.18); rug = sqrt(sqrt(min(1.0, rug * rug * rug * rug + ecart)));
-  var nv = dot(N, V); if (nv < 0.02) { N = normalize(N + V * (0.02 - nv)); nv = 0.02; } let R = reflect(-V, N); let o = s.mo.y; let j = min(clamp(jour(s, R), 0.0, 1.0), adoucir(0.0, 0.18, o)); var reflet = studio(R, rug);${t?`
+  var nv = dot(N, V); if (nv < 0.02) { N = normalize(N + V * (0.02 - nv)); nv = 0.02; } let R = reflect(-V, N); let o = s.mo.y; let j = min(clamp(jour(s, R), 0.0, 1.0), adoucir(0.0, 0.18, o)); var reflet = studio(R, rug);${r?`
 
   if (etale > 0.0) { var p = 1.0; for (var k = 0; k < 4; k++) { let x = select(1.7, 0.85, k < 2); let w = select(0.236, 0.697, k < 2); reflet += w * studio(reflect(-V, normalize(N + travers * etale * select(-x, x, (k & 1) == 0))), rug); p += w; } reflet /= p; }`:""}
 
@@ -372,7 +463,7 @@ ${e?l:""}  var N = normalize(s.n); let V = normalize(C.cam.xyz - s.p); var base 
   { let e = abs(d) - C.gorge.x; let dedans = adoucir(0.55, 0.8, dot(N, normalize(select(C.cd.xyz, C.cg.xyz, gauche) - s.p))); let fil = C.gorge.w / max(C.gorge.w, large) * (1.0 - adoucir(0.0, max(C.gorge.w, large), abs(e))); L *= mix(vec3f(1.0), C.gorgeT.rgb, dedans * C.gorge.z * (1.0 - adoucir(-C.gorge.y, C.gorge.y, e))) * (1.0 - 0.6 * dedans * fil); }
   if (m > 1.5 && m < 2.5) { L = vec3f(0.012) * o + studio(R, 0.6) * 0.03 * j; } let g = s.grain * exp2((couleur - 0.501961) * 2.55 * C.planche.z * pres);
   L *= mix(vec3f(dot(g, vec3f(1.0 / 3.0))), g, C.fini.z) * C.sortie.z; let lu = dot(L, vec3f(0.2126, 0.7152, 0.0722)); return finir(mix(vec3f(lu), L, C.sortie.w), C.teint.z, C.teint.xy);
-}`;export const KAME=[!1,!0].map(e=>s(!1,e)),KAME_DEVIE=[!1,!0].map(e=>s(!0,e));const x=e=>c(e)+`
+}`;export const KAME=[!1,!0].map(e=>p(!1,e)),KAME_DEVIE=[!1,!0].map(e=>p(!0,e));const d=e=>c(e)+`
 override MOI: i32 = 0; override REFLET: f32 = 0.25;
 fn entre(v: f32, a: f32, b: f32, f: f32) -> f32 { return adoucir(a - f, a + f, v) * (1.0 - adoucir(b - f, b + f, v)); }
 fn passe(p: vec3f, d: vec3f, courbe: f32) -> f32 {
@@ -410,7 +501,7 @@ ${e?l:""}  var N = vive(normalize(s.n), MOI, s.p.y, 0.97); let V = normalize(C.c
   if (dot(pli, pli) > 1e-5 && bord < 0.03 + large && bord > -0.10 - large) { for (var i = 0; i < 4; i++) { L += 0.25 * brillant(s, devant(normalize(N0 - pli * paroi(bord + (f32(i) - 1.5) * 0.3 * large)), V), V, rug, courbe); } } else { L = brillant(s, N, V, rug, courbe); }
   L += lire(s.q.xy) * ombre + creux * C.pieces[MOI].creux.rgb; if (encre > 0.0) { let R = reflect(-V, N); L = mix(L, (0.0388 + (F - 0.0388) * C.peau.w) * studio(R, rug) * C.peau.y * C.lueur.rgb * ouvert(s, R, courbe) + E, encre); }
   return finir(L, C.fini.y, vec2f(0.0));
-}`;export const ACETATE=x(!1),ACETATE_DEVIE=x(!0),VERRE=`
+}`;export const ACETATE=d(!1),ACETATE_DEVIE=d(!0),VERRE=`
 struct Verre { vp: mat4x4f, cam: vec4f, tint: vec4f, tintB: vec4f, F: vec4f, env: vec4f, dos: vec4f, bg: vec4f, lamp: vec4f, k: vec4f }
 @group(0) @binding(0) var<uniform> U: Verre; override PASSE: i32 = 0;
 struct S { @builtin(position) q: vec4f, @location(0) p: vec3f, @location(1) n: vec3f, @location(2) i: vec2f }
@@ -426,12 +517,12 @@ fn studio(d: vec3f) -> f32 {
   if (PASSE == 0) { col = demi; if (vers) { col *= (1.0 - F) * occ; } col = mix(vec3f(1.0), col, U.k.y); col -= (U.k.z - 1.0) * 0.5 * (1.0 - col); }
   else { var ref_ = vec3f(studio(reflect(-V, N))) * F * U.F.w * occ * occ; if (!deFace) { ref_ *= U.dos.rgb; } ref_ *= U.k.y; if (!vers) { ref_ *= demi * demi * (1.0 - F); } let b = U.bg.rgb * demi * demi * (1.0 - F) * occ; col = (pow(pow(b, vec3f(2.2)) + ref_, vec3f(1.0 / 2.2)) - b) * U.k.z; }
   return vec4f(clamp(col, vec3f(0.0), vec3f(1.0)), 1.0);
-}`;const p=`
+}`;const m=`
 @group(1) @binding(0) var fin8: sampler; @group(1) @binding(1) var mot: texture_2d<f32>;
-fn titre(q: vec2f) -> vec4f { let u = q / C.mot.xy; let m = textureSample(mot, fin8, u * vec2f(0.5, -0.5) + 0.5).r; let d = step(abs(u), vec2f(1.0)); return vec4f(mix(C.fond.rgb, C.motCol.rgb, m * d.x * d.y * C.mot.z), 1.0); }`;export const MOT=r+p+`
+fn titre(q: vec2f) -> vec4f { let u = q / C.mot.xy; let m = textureSample(mot, fin8, u * vec2f(0.5, -0.5) + 0.5).r; let d = step(abs(u), vec2f(1.0)); return vec4f(mix(C.fond.rgb, C.motCol.rgb, m * d.x * d.y * C.mot.z), 1.0); }`;export const MOT=t+m+`
 struct S { @builtin(position) q: vec4f, @location(0) o: vec2f }
 @vertex fn sommet(@builtin(vertex_index) i: u32) -> S { let o = vec2f(select(-1.0, 3.0, i == 1u), select(-1.0, 3.0, i == 2u)); return S(vec4f(o, 0.5, 1.0), o); }
-@fragment fn point(s: S) -> @location(0) vec4f { return titre(s.o); }`,TRAVERS=r+i+p+`
+@fragment fn point(s: S) -> @location(0) vec4f { return titre(s.o); }`,TRAVERS=t+i+m+`
 struct S { @builtin(position) q: vec4f, @location(0) p: vec3f, @location(1) n: vec3f }
 @vertex fn sommet(@location(0) p: vec3f, @location(1) n: vec3f) -> S { return S(C.vp * vec4f(p, 1.0), p, n); }
 @fragment fn point(s: S) -> @location(0) vec4f {
@@ -485,7 +576,7 @@ fn lumiere(d: vec3f) -> vec3f {
   return vec4f(sqrt(clamp(s / max(p, 1e-4) / 4.0, vec3f(0.0), vec3f(1.0))), 1.0);
 }`,MOITIE=a+`
 @group(0) @binding(0) var image: texture_2d<f32>; @group(0) @binding(1) var lin: sampler;
-@fragment fn point(@builtin(position) q: vec4f) -> @location(0) vec4f { let n = vec2f(textureDimensions(image)); return textureSampleLevel(image, lin, q.xy / max(floor(n * 0.5), vec2f(1.0)), 0.0); }`,NORMALES=r+`
+@fragment fn point(@builtin(position) q: vec4f) -> @location(0) vec4f { let n = vec2f(textureDimensions(image)); return textureSampleLevel(image, lin, q.xy / max(floor(n * 0.5), vec2f(1.0)), 0.0); }`,NORMALES=t+`
 @group(0) @binding(1) var volP: texture_3d<f32>; @group(0) @binding(2) var sortie: texture_storage_3d<rgba16float, write>; override MOI: i32 = 0;
 struct Boite { dim: vec4i } @group(0) @binding(3) var<uniform> B: Boite;
 @compute @workgroup_size(4, 4, 4) fn main(@builtin(global_invocation_id) g: vec3u) {
