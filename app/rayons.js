@@ -1,4 +1,4 @@
-export const PIECE=[["lo",4],["ech",4],["de",4],["a",4],["xc",8],["zc",12],["fen",4],["motif",4],["lame",4],["eclat",4],["trame",16],["ga",4],["gl",4],["encre",4],["texte",4],["code",4],["creux",4],["boutO",4],["boutX",4],["boutZ",4],["boutT",4]],CADRE=[["vp",0],["vpAvant",0],["cam",4],["vers",12],["axe",12],["vue",4],["taille",4],["sortie",4],["fini",4],["fond",4],["absorption",4],["ame",4],["peau",4],["reste",4],["rainure",4],["lueur",4],["effort",4],["tamis",4],["vitre",32],["carte",4],["memo",4],["teint",4],["boite",4],["lo",4],["et",4],["or",4],["satin",4],["creuxM",4],["inter",4],["mga",4],["mgb",4],["mgl",4],["laser",4],["gorgeG",4],["gorgeD",4],["gorge",4],["gorgeT",4],["cg",4],["cd",4],["charnLo",8],["charnTaille",8],["vide",4],["videTaille",4],["mot",4],["motCol",4],["pli",4],["pliO",4],["lent",64],["planche",4],["grain",4],["brosse",4],["patine",4],["mat",4],["lentille",24],["pieces",PIECE]];const m=e=>Array.isArray(e)?"array<Piece, 3>":e===0?"mat4x4f":e===4?"vec4f":`array<vec4f, ${e/4}>`,f=e=>e.map(([t,d])=>`${t}: ${m(d)}`).join(", "),r=`
+export const PIECE=[["lo",4],["ech",4],["de",4],["a",4],["xc",8],["zc",12],["fen",4],["motif",4],["lame",4],["eclat",4],["trame",16],["ga",4],["gl",4],["encre",4],["texte",4],["code",4],["creux",4],["boutO",4],["boutX",4],["boutZ",4],["boutT",4]],CADRE=[["vp",0],["vpAvant",0],["cam",4],["vers",12],["axe",12],["vue",4],["taille",4],["sortie",4],["fini",4],["fond",4],["absorption",4],["ame",4],["peau",4],["reste",4],["rainure",4],["lueur",4],["effort",4],["tamis",4],["vitre",32],["carte",4],["memo",4],["teint",4],["boite",4],["avant",4],["lo",4],["et",4],["or",4],["satin",4],["creuxM",4],["inter",4],["mga",4],["mgb",4],["mgl",4],["laser",4],["gorgeG",4],["gorgeD",4],["gorge",4],["gorgeT",4],["cg",4],["cd",4],["charnLo",8],["charnTaille",8],["vide",4],["videTaille",4],["mot",4],["motCol",4],["pli",4],["pliO",4],["lent",64],["planche",4],["grain",4],["brosse",4],["patine",4],["mat",4],["lentille",24],["pieces",PIECE]];const m=e=>Array.isArray(e)?"array<Piece, 3>":e===0?"mat4x4f":e===4?"vec4f":`array<vec4f, ${e/4}>`,f=e=>e.map(([t,d])=>`${t}: ${m(d)}`).join(", "),r=`
 struct Piece { ${f(PIECE)} }
 struct Cadre { ${f(CADRE)} }
 @group(0) @binding(0) var<uniform> C: Cadre;
@@ -50,8 +50,11 @@ override MOI: u32 = 0u;
 @fragment fn point() {}`,TRIER=r+`
 @group(0) @binding(1) var releve: texture_2d<u32>; @group(0) @binding(2) var<storage, read_write> liste: array<u32>; @group(0) @binding(3) var<storage, read_write> compte: array<atomic<u32>, 8>;
 var<workgroup> nb: atomic<u32>; var<workgroup> base: u32;
+
+const RANGS = array<u32, 16>(0u, 8u, 2u, 10u, 12u, 4u, 14u, 6u, 3u, 11u, 1u, 9u, 15u, 7u, 13u, 5u);
+fn tour(q: vec2u) -> bool { let k = u32(C.boite.z); if (k > 15u) { return true; } var R = RANGS; return (R[(q.x & 3u) + 4u * (q.y & 3u)] + 16u - u32(C.boite.w)) % 16u < k; }
 @compute @workgroup_size(8, 8) fn main(@builtin(global_invocation_id) ici: vec3u, @builtin(local_invocation_index) moi: u32) {
-  let l = vec2u(C.taille.xy); let g = ici.xy + vec2u(C.boite.xy); let ok = all(g.xy < l) && (textureLoad(releve, g.xy, 0).y >> 30u) != 0u; var rang = 0u; if (ok) { rang = atomicAdd(&nb, 1u); }
+  let l = vec2u(C.taille.xy); let g = ici.xy + vec2u(C.boite.xy); let ok = all(g.xy < l) && tour(g.xy) && (textureLoad(releve, g.xy, 0).y >> 30u) != 0u; var rang = 0u; if (ok) { rang = atomicAdd(&nb, 1u); }
   workgroupBarrier(); if (moi == 0u) { let n = atomicLoad(&nb); if (n > 0u) { base = atomicAdd(&compte[0], n); } } let b = workgroupUniformLoad(&base);
   if (ok) { liste[b + rang] = g.x | (g.y << 16u); }
 }`,ORDRES=`
@@ -256,8 +259,8 @@ override FILE: f32 = 3.0; override LISSE: f32 = 0.35;
 fn lire(q: vec2i) -> vec4f { let r = textureLoad(reprises, q, 0); return select(textureLoad(trajets, q, 0), r, r.a > 0.0); }
 
 fn propre(q: vec2i, fin: vec2i) -> vec4f { let o = lire(q); if (C.memo.x <= 0.0) { return o; } var bas = vec3f(9.0); var haut = vec3f(-9.0); var n = 0; for (var k = 0; k < 9; k++) { if (k == 4) { continue; } let t = lire(clamp(q + vec2i(k % 3, k / 3) - 1, vec2i(0), fin)); if (floor(t.a) == floor(o.a)) { bas = min(bas, t.rgb); haut = max(haut, t.rgb); n++; } } return select(o, vec4f(clamp(o.rgb, bas, haut), o.a), n > 1); }
-@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) {
-  if (g.x >= compte[0]) { return; } let ou = liste[g.x]; let q = vec2i(i32(ou & 65535u), i32(ou >> 16u)); let fin = vec2i(C.taille.xy) - 1; var o = propre(q, fin); let qui = floor(o.a); let tours = floor(fract(o.a) * 4.0); let lisiere = fract(o.a * 4.0) > 0.4; let grave = fract(o.a * 8.0) > 0.25; var age = 63.0; let L = C.memo;
+fn suite(q: vec2i) {
+  let fin = vec2i(C.taille.xy) - 1; var o = propre(q, fin); let qui = floor(o.a); let tours = floor(fract(o.a) * 4.0); let lisiere = fract(o.a * 4.0) > 0.4; let grave = fract(o.a * 8.0) > 0.25; var age = 63.0; let L = C.memo;
   let z = textureLoad(releve, q, 0).x; let p = enPoint(image(vec2f(q) + 0.5), z); let a = C.vpAvant * vec4f(enScene(p), 1.0); var u = (a.xy / a.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy - 0.5;
   if ((z >> 31u) != 0u) { let b = C.vp * vec4f(enScene(p), 1.0); u += vec2f(q) - ((b.xy / b.w * vec2f(0.5, -0.5) + 0.5) * C.taille.xy - 0.5); }
 
@@ -270,16 +273,20 @@ fn propre(q: vec2i, fin: vec2i) -> vec4f { let o = lire(q); if (C.memo.x <= 0.0)
     if (rayon > 0.7) { for (var k = 0; k < 4 && !perdu; k++) { let t = lire(clamp(q + vec2i(round(vec2f(f32(k % 2) - 0.5, f32(k / 2) - 0.5) * 1.3 * rayon)), vec2i(0), fin)); perdu = floor(t.a) == qui && fract(t.a) > 0.45; }
       if (perdu) { var s = vec4f(o.rgb, 1.0); var n = select(0.0, 1.0, tours > 1.5); for (var k = 1; k < 14; k++) { let a = 2.39996 * f32(k); let t = lire(clamp(q + vec2i(round(vec2f(cos(a), sin(a)) * rayon * sqrt(f32(k) / 13.0))), vec2i(0), fin)); if (floor(t.a) == qui && fract(t.a) > 0.2) { s += vec4f(t.rgb, 1.0); n += select(0.0, 1.0, fract(t.a) > 0.45); } } o = vec4f(mix(o.rgb, s.rgb / s.a, adoucir(0.4, 0.9, n / s.a)), qui); } } }
   if (L.x >= 1.0) { textureStore(sortie, q, vec4f(o.rgb, qui + 0.0078125)); return; }
-  let i = vec2i(floor(u)); let f = u - vec2f(i); if (any(i < vec2i(0)) || any(i >= fin)) { textureStore(sortie, q, vec4f(o.rgb, qui + 0.0078125)); return; }
+
+  if (any(C.avant.xy != C.taille.xy)) { u = (u + 0.5) * C.avant.xy / C.taille.xy - 0.5; } let finA = vec2i(C.avant.xy) - 1;
+  let i = vec2i(floor(u)); let f = u - vec2f(i); if (any(i < vec2i(0)) || any(i >= finA)) { textureStore(sortie, q, vec4f(o.rgb, qui + 0.0078125)); return; }
 
   let X = array<f32, 4>(f.x * (-0.5 + f.x * (1.0 - 0.5 * f.x)), 1.0 + f.x * f.x * (-2.5 + 1.5 * f.x), f.x * (0.5 + f.x * (2.0 - 1.5 * f.x)), f.x * f.x * (-0.5 + 0.5 * f.x)); let Y = array<f32, 4>(f.y * (-0.5 + f.y * (1.0 - 0.5 * f.y)), 1.0 + f.y * f.y * (-2.5 + 1.5 * f.y), f.y * (0.5 + f.y * (2.0 - 1.5 * f.y)), f.y * f.y * (-0.5 + 0.5 * f.y)); var doux = vec4f(0.0); var net = vec3f(0.0); var plein = true;
-  for (var k = 0; k < 16; k++) { let c = vec2i(k & 3, k >> 2); let t = textureLoad(avant, clamp(i + c - 1, vec2i(0), fin), 0); if (floor(t.a) != qui) { plein = false; continue; } net += t.rgb * X[c.x] * Y[c.y]; if ((c.x == 1 || c.x == 2) && (c.y == 1 || c.y == 2)) { let w = abs(f32(2 - c.x) - f.x) * abs(f32(2 - c.y) - f.y); if (w > 0.02) { doux += vec4f(t.rgb, 1.0) * w; age = min(age, floor(fract(t.a) * 128.0 + 0.5)); } } }
-  if (doux.a < 0.02) { textureStore(sortie, q, vec4f(o.rgb, qui + 0.0078125)); return; } var h = select(doux.rgb / doux.a, net, plein); var m = vec3f(0.0); var v = vec3f(0.0); var n = 0.0;
+  for (var k = 0; k < 16; k++) { let c = vec2i(k & 3, k >> 2); let t = textureLoad(avant, clamp(i + c - 1, vec2i(0), finA), 0); if (floor(t.a) != qui) { plein = false; continue; } net += t.rgb * X[c.x] * Y[c.y]; if ((c.x == 1 || c.x == 2) && (c.y == 1 || c.y == 2)) { let w = abs(f32(2 - c.x) - f.x) * abs(f32(2 - c.y) - f.y); if (w > 0.02) { doux += vec4f(t.rgb, 1.0) * w; age = min(age, floor(fract(t.a) * 128.0 + 0.5)); } } }
+  if (doux.a < 0.02) { textureStore(sortie, q, vec4f(o.rgb, qui + 0.0078125)); return; } var h = select(doux.rgb / doux.a, net, plein); if (C.avant.z > 0.5) { age = min(age, 2.0); } var m = vec3f(0.0); var v = vec3f(0.0); var n = 0.0;
   for (var k = 0; k < 9; k++) { let t = lire(clamp(q + vec2i(k % 3, k / 3) - 1, vec2i(0), fin)); if (floor(t.a) == qui) { m += t.rgb; v += t.rgb * t.rgb; n += 1.0; } }
   m /= n; v = sqrt(max(v / n - m * m, vec3f(0.0))) * L.y + L.z; h = mix(clamp(h, m - v, m + v), o.rgb, max(1.0 / (age + 1.0), L.x));
   let pas = exp2(floor(log2(max(h, vec3f(0.001)))) - 10.0); h = (floor(h / pas + fract(52.9829189 * fract(dot(vec2f(q) + 5.588238 * L.w, vec2f(0.06711056, 0.00583715))))) + 0.25) * pas;
   textureStore(sortie, q, vec4f(h, qui + min(age + 1.0, select(63.0, floor(1.0 / L.x), L.x > 0.0)) * 0.0078125));
-}`;const c=(e,t)=>r+(e?i:"")+(t?`
+}
+@compute @workgroup_size(64) fn main(@builtin(global_invocation_id) g: vec3u) { if (g.x >= compte[0]) { return; } let ou = liste[g.x]; suite(vec2i(i32(ou & 65535u), i32(ou >> 16u))); }
+`;const c=(e,t)=>r+(e?i:"")+(t?`
 @group(1) @binding(0) var lin: sampler; @group(1) @binding(1) var cubeS: texture_cube<f32>; @group(1) @binding(2) var fin8: sampler; @group(1) @binding(3) var grav: texture_2d<f32>; @group(1) @binding(4) var tPeau: texture_2d<f32>; @group(1) @binding(5) var tRelief: texture_2d<f32>; @group(1) @binding(6) var plaques: texture_2d<f32>; @group(1) @binding(7) var sens: texture_2d<f32>;
 `:`
 @group(1) @binding(0) var lin: sampler; @group(1) @binding(5) var cubeS: texture_cube<f32>; @group(1) @binding(7) var fin8: sampler; @group(1) @binding(8) var grav: texture_2d<f32>; @group(2) @binding(0) var trajets: texture_2d<f32>;
